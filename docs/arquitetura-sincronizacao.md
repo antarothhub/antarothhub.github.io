@@ -1,13 +1,13 @@
 # Sincronização das fichas de Antaroth
 
-Este documento descreve o contrato compartilhado pela sincronização das fichas de Eblis, Nyara e Lexo’h. Para procedimentos e pendências por personagem, consulte [Eblis](validacao-supabase-local.md#cadastrar-e-vincular-eblis-no-projeto-oficial), [Nyara](nyara-regras.md) e [Lexo’h](lexoh-regras.md), além do [ROADMAP](../ROADMAP.md).
+Este documento descreve o contrato compartilhado pelas quatro fichas. [Eblis](validacao-supabase-local.md#cadastrar-e-vincular-eblis-no-projeto-oficial) · [Nyara](nyara-regras.md) · [Lexo’h](lexoh-regras.md) · [Luccis](luccis-regras.md) · [Roadmap](../ROADMAP.md)
 
 ## Infraestrutura existente
 
 - `js/storage.js` abre o IndexedDB `antaroth-hub` na versão 3. Preserva `preferences`, `characterSheets`, `sheetDocuments`, `sheetHistory` e `sheetSafetyBackups`. As operações só são confirmadas após o commit.
 - `js/sheets.js` usa revisão local, valida e normaliza snapshots, evita versões idênticas e mantém as 30 últimas versões. A restauração cria uma revisão. Importações e migrações guardam cópia preventiva. A revisão local só coordena abas na mesma origem e perfil.
 - `js/sheet-autosave.js` agrupa edições em 450 ms. Em caso de falha, o rascunho fica na sessão até nova tentativa ou exportação. `js/sheet-format.js` define o JSON versionado compartilhado com o HTML autossuficiente. A ficha exportada opera separadamente e continua funcionando offline.
-- O catálogo fornece seis identificadores permanentes. Eblis, Nyara e Lexo’h têm fichas individuais e usam a infraestrutura compartilhada com formatos próprios.
+- O catálogo fornece seis identificadores permanentes. Eblis, Nyara, Lexo’h e Luccis têm fichas individuais e usam a infraestrutura compartilhada com formatos próprios.
 
 ## Identidade e autorização
 
@@ -29,13 +29,13 @@ As tabelas usam RLS e concedem apenas leitura ao jogador sobre suas fichas ativa
 
 A gravação trava a linha do personagem, compara a revisão esperada e faz o `UPDATE` e o `INSERT` de versão na mesma transação. `saved` confirma a gravação. `replay` confirma uma operação anterior com o mesmo UUID e parâmetros e informa a revisão atual, que pode já ser posterior. `conflict` informa que a base mudou. Ao perder a resposta, repita o UUID com os mesmos dados. O histórico também preserva os recibos das operações.
 
-O servidor recusa documentos inválidos e snapshots vazios ou equivalentes aos campos iniciais. Os validadores conferem o formato e os campos reconhecidos de cada ficha. Consulte as [migrações](../supabase/migrations/) de Eblis, Nyara e Lexo’h. Campos desconhecidos permanecem no documento, mas não contam como evidência suficiente de preenchimento. No exemplo de Eblis, PV zero como único valor registrado não habilita o envio. O cliente deve manter o limite existente de 256 KiB de JSON compacto. O banco aceita até 512 KiB de JSONB serializado para acomodar espaços adicionados pelo Postgres. Valide mudanças de formato com casos sintéticos representativos no ambiente descartável.
+O servidor recusa documentos inválidos e snapshots vazios ou equivalentes aos campos iniciais. Os validadores conferem o formato e os campos reconhecidos de cada ficha. Campos desconhecidos permanecem no documento, mas não contam como evidência suficiente de preenchimento. No exemplo de Eblis, PV zero como único valor registrado não habilita o envio. O cliente deve manter o limite existente de 256 KiB de JSON compacto. O banco aceita até 512 KiB de JSONB serializado para acomodar espaços adicionados pelo Postgres. Valide mudanças de formato com casos sintéticos representativos no ambiente descartável. [Migrações das fichas](../supabase/migrations/)
 
 ## Fila, edição offline e conflitos
 
 1. A versão 3 acrescenta `syncWorkspaces`, `syncHistory` e `syncSafetyBackups`. O espaço de trabalho identifica a ficha por `[URL do projeto, UUID da conta, ID do personagem]` e guarda a fila, a revisão de base e a cópia usada para comparação. A revisão local protege a edição entre abas e a revisão remota protege a sincronização entre dispositivos.
 2. Grave snapshot, histórico e fila em uma transação local. O envio ocorre depois do commit. Consolide edições automáticas ainda não enviadas. Uma operação em trânsito tem UUID e conteúdo imutáveis. Importe, restaure e migre como operações explícitas. A primeira preparação de um envio fixa a revisão esperada numa transação local. Se duas abas enviarem o mesmo item já preparado, a RPC devolve a mesma confirmação idempotente. Use a revisão confirmada da operação como base da próxima. Se um replay indicar que a revisão atual é posterior à confirmada, consulte a ficha antes de continuar. Quando o servidor rejeitar definitivamente o conteúdo, preserve o snapshot e deixe o jogador corrigir ou retirar o envio. Para reenviar dados corrigidos, gere outro UUID.
-3. Tente sincronizar ao abrir ou retomar a aplicação, recuperar conectividade ou quando um temporizador em primeiro plano vencer. Use nova tentativa com atraso progressivo para falhas transitórias. Revalide a conta antes de drenar a fila. Busque a revisão remota ao retomar e periodicamente com a página aberta, inclusive quando não houver edições locais. Quando a integração está habilitada, um service worker prepara o cache versionado de arquivos públicos para reabertura offline. Ele opera no subdiretório do site e não armazena requisições autenticadas. Navegadores móveis podem suspender tarefas em segundo plano. O envio é retomado quando o aplicativo volta a rodar com rede e sessão válidas.
+3. Tente sincronizar ao abrir ou retomar a aplicação, recuperar conectividade ou quando um temporizador em primeiro plano vencer. Use nova tentativa com atraso progressivo para falhas transitórias. Revalide a conta antes de drenar a fila. Busque a revisão remota ao retomar e periodicamente com a página aberta, inclusive quando não houver edições locais. O service worker prepara o cache versionado de arquivos públicos no escopo da instalação, que pode ser a raiz ou um subdiretório. Requisições autenticadas ficam fora do cache. Navegadores móveis podem suspender tarefas em segundo plano. O envio é retomado quando o aplicativo volta a rodar com rede e sessão válidas.
 4. Com a fila vazia, o recebimento de snapshots válidos verifica novamente o estado do IndexedDB na transação de atualização. Se houver edições pendentes e a base remota mudar, preserve a cópia local, a remota e a base comum. A comparação mostra a base, a cópia local e a remota. O jogador pode adotar qualquer uma das duas cópias ou exportar os dados locais para conciliação manual. Envie a decisão contra a revisão remota visualizada. Um novo conflito exige nova comparação.
 5. Mantenha as exportações JSON e HTML com o snapshot versionado já existente. Exporte o estado local mesmo sem rede. As exportações não contêm tokens, UUID de conta, fila ou configuração de rede. Uma importação mantém a prévia e a cópia preventiva existentes. Só entra na fila quando confirmada na ficha vinculada.
 
@@ -51,6 +51,8 @@ O servidor recusa documentos inválidos e snapshots vazios ou equivalentes aos c
 2. Se houver dados locais, mostre ao jogador qual personagem, conta e snapshot serão vinculados. Exija confirmação e faça cópia preventiva antes de enfileirar qualquer gravação. Preserve a origem legada e seu histórico local.
 3. Com revisão remota zero, envie apenas o snapshot confirmado com motivo `migrate` e revisão esperada zero. Se outro dispositivo gravar primeiro, a RPC devolverá conflito.
 4. Se a nuvem já tiver uma ficha, mostre as duas versões para o jogador manter a da nuvem ou resolver a divergência explicitamente. Qualquer atualização remota usa o fluxo de conflito. O histórico local anterior permanece disponível na origem.
+
+Ao migrar para o endereço da organização, cada perfil precisa de novo login. O Supabase conserva a revisão remota, enquanto rascunhos, fila de envio e histórico local continuam no endereço antigo. [Procedimento de migração de endereço](migracao-endereco.md)
 
 ## Riscos e validação
 

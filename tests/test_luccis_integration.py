@@ -72,7 +72,8 @@ class LuccisIntegrationTest(unittest.TestCase):
                 values ('{UUID(alice)}', 'luccis');
             """)
             folder = resources.enter_context(TemporaryDirectory(prefix="luccis-observatorio-"))
-            site = Path(folder) / "antaroth"
+            prefix = "/" if os.environ.get("ANTAROTH_TEST_SITE_AT_ROOT") == "1" else "/antaroth/"
+            site = Path(folder) / ("site" if prefix == "/" else "antaroth")
             prepare_release(site, "comunicacoes")
             for character in ("nyara", "lexoh"):
                 (site / "js" / f"{character}-cloud-config.js").write_text(f"export const {character}CloudConfig = null;")
@@ -80,10 +81,11 @@ class LuccisIntegrationTest(unittest.TestCase):
             config = {"url": fixture.url, "publishableKey": fixture.anon, "communications": True}
             (site / "js/luccis-cloud-config.js").write_text("export const luccisCloudConfig = " + json.dumps(config))
             (site / "observatorio/camara/config.js").write_text("export const observerConfig = " + json.dumps({**config, "luccis": True}))
-            server = resources.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=folder)))
+            directory = site if prefix == "/" else folder
+            server = resources.enter_context(ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=directory)))
             Thread(target=server.serve_forever, daemon=True).start()
             resources.callback(server.shutdown)
-            hub = f"http://127.0.0.1:{server.server_port}/antaroth/"
+            hub = f"http://127.0.0.1:{server.server_port}{prefix}"
 
             playwright = resources.enter_context(sync_playwright())
             engine = os.environ.get("ANTAROTH_TEST_BROWSER", "chromium")

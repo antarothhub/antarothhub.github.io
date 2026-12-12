@@ -1,6 +1,8 @@
 # As Torres de Antaroth
 
-Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis, Nyara e Lexo’h têm fichas individuais. Os outros três personagens abrem seus registros reservados.
+Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis, Nyara, Lexo’h e Luccis têm fichas individuais. Os outros dois personagens abrem seus registros reservados.
+
+O endereço oficial após a transição será [antarothhub.github.io](https://antarothhub.github.io/), mantido no repositório [antarothhub/antarothhub.github.io](https://github.com/antarothhub/antarothhub.github.io). Durante a transição, use o [endereço anterior](https://sos4824345.github.io/antaroth-hub/) para acessar e sincronizar as alterações que ficaram neste navegador. [Procedimento de migração](docs/migracao-endereco.md)
 
 ## Executar localmente
 
@@ -12,7 +14,7 @@ Com Python 3 disponível, execute na raiz:
 
 Abra [127.0.0.1:8080](http://127.0.0.1:8080/). Use Ctrl+C no terminal para encerrar. O script usa sua própria pasta como raiz mesmo quando chamado pelo caminho absoluto a partir de outro diretório.
 
-O hub usa HTML, CSS e módulos JavaScript nativos. Caminhos relativos e `.nojekyll` permitem hospedar o projeto em um subdiretório do GitHub Pages, como `/antaroth-hub/`.
+O hub usa HTML, CSS e módulos JavaScript nativos. Caminhos relativos e `.nojekyll` permitem servir o mesmo pacote na raiz do GitHub Pages e em subdiretórios como `/antaroth-hub/`.
 
 ## Usar a roda
 
@@ -36,7 +38,7 @@ Os símbolos e as paletas são a representação visual definitiva dos personage
 
 ## Armazenamento compartilhado das fichas
 
-Cada ficha usa o ID permanente do catálogo. [sheets.js](./js/sheets.js) oferece as operações de ficha e [sheet-autosave.js](./js/sheet-autosave.js) agrupa as edições automáticas. Esses módulos são usados pelas fichas de [Eblis](./fichas/eblis.html) e [Nyara](./fichas/nyara.html).
+Cada ficha usa o ID permanente do catálogo. As quatro fichas reutilizam as operações e a infraestrutura de salvamento agrupado. [sheets.js](./js/sheets.js) · [sheet-autosave.js](./js/sheet-autosave.js)
 
 ### Carregar e salvar
 
@@ -89,7 +91,7 @@ Em telas pequenas, use a navegação inferior para alternar entre Combate, Perí
 
 A configuração do Eblis aponta para o Supabase oficial. Após o cadastro e o vínculo administrativo da conta, abra Eblis pela roda e informe a senha. Use **Continuar neste dispositivo** para acessar a ficha local. O navegador mantém a sessão e retoma automaticamente a fila quando há conexão. Use **Arquivo → Sincronização** para sair. A primeira migração de uma ficha local exige confirmação. Os backups continuam funcionando offline. Veja a [arquitetura](./docs/arquitetura-sincronizacao.md) e o [procedimento para cadastrar e vincular a conta](./docs/validacao-supabase-local.md).
 
-Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha de Eblis, Nyara ou Lexo’h e o diálogo reservado dos demais personagens. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP sob `/antaroth-hub/`.
+Teste os seis setores com clique, arraste e teclado. Confirme que selecionar atualiza o personagem e que **Abrir ficha** abre a ficha de Eblis, Nyara, Lexo’h ou Luccis e o diálogo reservado dos demais personagens. Verifique o toque em viewport móvel, a redução de movimento após recarregar e o carregamento por HTTP na raiz e sob `/antaroth-hub/`.
 
 Os testes automatizados de armazenamento usam Python e Playwright apenas no ambiente de desenvolvimento. Com o ambiente de testes ativado, execute:
 

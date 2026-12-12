@@ -22,15 +22,17 @@ class LuccisSheetTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         folder = cls.enterClassContext(TemporaryDirectory(prefix="antaroth-luccis-"))
-        site = Path(folder) / "antaroth"
+        prefix = "/" if os.environ.get("ANTAROTH_TEST_SITE_AT_ROOT") == "1" else "/antaroth/"
+        site = Path(folder) / ("site" if prefix == "/" else "antaroth")
         prepare_release(site, "fichas")
         (site / "js" / "eblis-cloud-config.js").write_text(
             "export const eblisOfficialConfig = null;\nexport const eblisCloudConfig = null;\n"
         )
-        server = cls.enterClassContext(ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=folder)))
+        directory = site if prefix == "/" else folder
+        server = cls.enterClassContext(ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=directory)))
         Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.shutdown)
-        cls.hub = f"http://127.0.0.1:{server.server_port}/antaroth/"
+        cls.hub = f"http://127.0.0.1:{server.server_port}{prefix}"
         cls.sheet = cls.hub + "fichas/luccis.html"
         cls.playwright = cls.enterClassContext(sync_playwright())
         cls.engine = os.environ.get("ANTAROTH_TEST_BROWSER", "chromium")
