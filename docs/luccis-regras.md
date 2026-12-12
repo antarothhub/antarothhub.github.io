@@ -4,6 +4,8 @@ O pedido de implementação confirma **Luccis como Escolhido no nível 2**. A fi
 
 As regras vêm da aba **Escolhido** de *Classes Torres*, versão de 02/12/2026, e de *Sistema Torres*, pp. 1–3 e 7–11. A Bíblia registra eventos da campanha e redações anteriores. [Classes Torres](https://docs.google.com/document/d/1z0NbGwoJEFbDRye3iHhjwif9gsszBdE_GVnydzgmqkk/edit?tab=t.g0cr6cvdykgy) · [Sistema Torres](https://drive.google.com/file/d/10bqCxLCyyZKlPU0bolb_5YdIYyx1K0UI/view) · [Bíblia de Antaroth](https://docs.google.com/document/d/1RkyzUjFYOnyt9sGnE17UEXdb8TUNY-c1CJjbe5zBmlo/edit?tab=t.0)
 
+O texto da aba Escolhido na edição de 12/12/2026 coincide com a leitura anterior. O saldo de Dados de Alma mantém a recuperação manual. [Fontes e comparação](fontes-regras.md)
+
 ## Cálculos e progressão
 
 - Vida inicial é 30 + VIG + FOR. Some 6 + VIG por avanço. A partir do nível 6, Fortitude acrescenta o BP daquele avanço. Use FOR inicial e VIG por nível para calcular Vida com histórico. **Vida máxima** aceita o valor confirmado pela mesa quando o histórico está incompleto.

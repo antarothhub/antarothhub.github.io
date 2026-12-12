@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  advanceDeath, canUseDogma, dogmas, maximumUses, newSheet, progression,
+  advanceDeath, canUseDogma, dogmaEffectAt, dogmas, maximumUses, newSheet, progression,
   recordDogmaUse, recordHeterodoxUse, recordLongRest, setDogmaKnown, updateLife,
 } from '../js/eblis-rules.js';
 
@@ -38,6 +38,19 @@ test('catálogo contém os quinze dogmas com níveis e limites oficiais', () => 
     sheet.resources.level = rule.level;
     return [id, [rule.level, maximumUses(sheet, id)]];
   })), expected);
+});
+
+test('Dogma da Dor acompanha a progressão sem alterar seu custo ou alcance', () => {
+  const sheet = newSheet();
+  sheet.attributes.CAR = 3;
+  for (const [level, die] of [[1, 4], [3, 4], [4, 6], [5, 6], [6, 8], [15, 8]]) {
+    sheet.resources.level = level;
+    assert.equal(dogmaEffectAt('dor', level), 'Aliados a até 18 m recebem +1d' + die + ' em testes de perícia.');
+    assert.equal(maximumUses(sheet, 'dor'), 3);
+  }
+  assert.match(dogmas.dor.rule, /1d4 de dano por rodada/);
+  assert.equal(dogmas.dor.duration, 'Ação para ativar, ação bônus para manter.');
+  assert.equal(dogmaEffectAt('fome', 15), dogmas.fome.effect);
 });
 
 test('regras de Fome e Culpa são verificadas antes de consumir usos', () => {

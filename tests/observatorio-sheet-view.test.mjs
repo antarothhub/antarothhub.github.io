@@ -65,6 +65,22 @@ test('Eblis: a projeção preserva marcações de bolsa e Arcano ao recalcular a
   assert.deepEqual(document, snapshot);
 });
 
+test('Eblis: o Observatório calcula o dado da Dor pelo nível e preserva o registro', () => {
+  const sheet = newSheet();
+  sheet.attributes.CAR = 3;
+  sheet.dogmas.dor = { known: true, spent: 1, active: true, maintenance: 2, description: 'Descrição histórica fictícia' };
+  for (const [level, die] of [[3, 4], [4, 6], [6, 8]]) {
+    sheet.resources.level = level;
+    const snapshot = structuredClone(sheet);
+    const [pain] = project('eblis', sheet).classDogmas;
+    assert.match(pain.description, new RegExp('18 m recebem \\+1d' + die));
+    assert.match(pain.description, /1d4 de dano por rodada/);
+    assert.match(pain.description, /Descrição histórica fictícia/);
+    assert.equal(new Map(pain.fields).get('Usos'), '2 / 3');
+    assert.deepEqual(sheet, snapshot);
+  }
+});
+
 test('Nyara: a projeção sinaliza carga acima da capacidade ajustada e preserva texto da ficha', () => {
   const document = newNyara();
   document.attributes.FOR = 4;

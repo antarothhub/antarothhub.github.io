@@ -42,7 +42,6 @@ git add -- assets/art/luccis-astrum.webp css/luccis.css data/characters.js \
   tests/luccis-rules.test.mjs tests/test_luccis.py tests/test_luccis_integration.py \
   tests/site_publico.py tests/test_site_publico.py tests/test_nyara_sync_browser.py tests/test_supabase_pilot.py
 git diff --cached --check && git commit -m "Ativa a ficha de Luccis no Antaroth Hub"
-git push origin main && gh workflow run pages.yml --ref main -f modo=comunicacoes
 ```
 
-Confirme a execução de `pages.yml`. Na URL publicada, abra Luccis pela roda, teste a entrada do jogador e confira a revisão vazia. Entre separadamente como Alice e confirme que Luccis e as fichas já concedidas aparecem. Confira Luccis na lista de destinatários de Comunicações e a disponibilidade do cache v11 em perfil de teste.
+Publique pelo `pages.yml` da organização em modo `comunicacoes`. Na URL publicada, abra Luccis pela roda, teste a entrada do jogador e confira a revisão vazia. Entre separadamente como Alice e confirme que Luccis e as fichas já concedidas aparecem. Confira Luccis na lista de destinatários de Comunicações e a disponibilidade do cache vigente em perfil de teste. [Procedimento de publicação](../migracao-endereco.md#2-publicar-no-repositório-da-organização)

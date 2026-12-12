@@ -2,7 +2,7 @@
 
 Uma roda interativa para selecionar os seis personagens da campanha de RPG mestrada por Alice. Eblis, Nyara, Lexo’h e Luccis têm fichas individuais. Os outros dois personagens abrem seus registros reservados.
 
-O endereço oficial após a transição será [antarothhub.github.io](https://antarothhub.github.io/), mantido no repositório [antarothhub/antarothhub.github.io](https://github.com/antarothhub/antarothhub.github.io). Durante a transição, use o [endereço anterior](https://sos4824345.github.io/antaroth-hub/) para acessar e sincronizar as alterações que ficaram neste navegador. [Procedimento de migração](docs/migracao-endereco.md)
+O endereço oficial é [antarothhub.github.io](https://antarothhub.github.io/), mantido no repositório [antarothhub/antarothhub.github.io](https://github.com/antarothhub/antarothhub.github.io). Durante a transição, use o [endereço anterior](https://sos4824345.github.io/antaroth-hub/) para acessar e sincronizar as alterações que ficaram neste navegador. [Procedimento de migração e publicação](docs/migracao-endereco.md)
 
 ## Executar localmente
 

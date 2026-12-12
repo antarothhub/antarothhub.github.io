@@ -1,4 +1,4 @@
-import { canUseDogma, categories, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, recordHeterodoxUse, recordLongRest, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
+import { canUseDogma, categories, dogmaEffectAt, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, recordHeterodoxUse, recordLongRest, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
 import { button, display, el, find, inputField, numberOf, option, replaceContents, showMessage } from './eblis-dom.js';
 
 export function setupLiturgy(read, commit) {
@@ -36,7 +36,8 @@ export function setupLiturgy(read, commit) {
     if (maximum !== null) summary.append(el('span', display(balance) + ' / ' + maximum, 'balance'));
     detail.append(summary);
     detail.append(el('p', 'Pré-requisito: nível ' + rule.level + '.'),
-      el('p', rule.rule), el('p', rule.effect), el('p', rule.duration ?? 'Duração ou ação não especificada.', 'note'));
+      el('p', rule.rule), el('p', dogmaEffectAt(id, sheet.resources.level)),
+      el('p', rule.duration ?? 'Duração ou ação não especificada.', 'note'));
 
     if (entry.description) {
       const source = el('details');
@@ -156,7 +157,7 @@ export function setupLiturgy(read, commit) {
         const rule = dogmas[select.value];
         reference.hidden = !rule;
         reference.textContent = rule
-          ? 'Nível ' + rule.level + '. ' + rule.rule + ' ' + rule.effect + (rule.duration ? ' ' + rule.duration : '')
+          ? 'Nível ' + rule.level + '. ' + rule.rule + ' ' + dogmaEffectAt(select.value, level) + (rule.duration ? ' ' + rule.duration : '')
           : '';
       });
       const action = button('Registrar Heterodoxo (+1 Corrupção)', () => {
@@ -167,7 +168,7 @@ export function setupLiturgy(read, commit) {
           showMessage('liturgy-feedback', 'Confira o nível, a condição e os usos disponíveis antes de registrar Heterodoxo.');
           return;
         }
-        showMessage('liturgy-feedback', 'Heterodoxo · ' + rule.name + '. ' + rule.effect);
+        showMessage('liturgy-feedback', 'Heterodoxo · ' + rule.name + '. ' + dogmaEffectAt(id, level));
       }, 'heterodox');
       action.disabled = used >= limit || !eligible.length;
       label.append(select);

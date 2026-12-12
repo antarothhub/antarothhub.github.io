@@ -2,6 +2,8 @@
 
 A Bíblia de Antaroth confirma a classe Prometida no dossiê § 6.2 e na anotação de 14/08 sobre Ataque Oportuno. A implementação usa o PDF oficial *sistema torres.pdf*, atualizado no Drive em 15/09/2026, e a aba Prometida de *Classes Torres*, atualizado em 20/11/2026. Foram consultados em 02/12/2026. A ficha começa sem nível, atributos, saldos, inventário ou registros de campanha preenchidos.
 
+A conferência da edição de 12/12/2026 encontrou a mesma tabela de progressão e as mesmas regras de classe da transcrição anterior. Continua valendo a redação própria de Bênção do Mar da Prometida. [Fontes e comparação](fontes-regras.md)
+
 ## Progressão implementada
 
 | Nível | BP | Máximo de Bruma | Neste nível |

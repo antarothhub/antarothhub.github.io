@@ -43,7 +43,9 @@ export const progression = [
 
 export const dogmas = Object.fromEntries([
   ['sangue', 'Sangue', 1, 'bp', 'Consuma algumas gotas de sangue.', '+1d8 sombrio aos ataques físicos ou mágicos de um aliado a até 9 m.', 'Ação para consumir. Efeito até o fim da cena.', true],
-  ['dor', 'Dor', 1, 'car', 'Sofra 1d4 de dano por rodada enquanto o dogma estiver ativo.', 'Aliados a até 18 m recebem +1d4 em testes de perícia.', 'Ação para ativar, ação bônus para manter.', true],
+  ['dor', 'Dor', 1, 'car', 'Sofra 1d4 de dano por rodada enquanto o dogma estiver ativo.',
+    level => 'Aliados a até 18 m recebem +1d' + (level >= 6 ? 8 : level >= 4 ? 6 : 4) + ' em testes de perícia.',
+    'Ação para ativar, ação bônus para manter.', true],
   ['fome', 'Fome', 1, 'bp', 'Na ficção, o Mártir deve ficar mais de 12 horas sem comer ou cumprir a purgação ritual até sentir fome. Até comer, há desvantagem em FOR, AGI e VIG e a Esquiva fica indisponível.', 'Distribua 6d6 de cura entre outros alvos a até 9 m de você. A cura não se aplica ao próprio Mártir.', 'Ação completa para purgação, ação bônus para curar. A condição termina ao comer.', false],
   ['sermao', 'Sermão', 1, 'long', 'Pregue a palavra de Vol-Kareth.', 'Reduza em 1 a sua Corrupção. Reduza em 1 a de cada ouvinte ou em 1d4 a de um único ouvinte.', null, false],
   ['martir', 'Mártir', 1, 'bp', 'Aceite sofrer dano de um ataque passivamente.', 'Cada ataque sofrido concede 1d6 para um teste seu ou de um aliado. O limite corresponde aos dados obtidos.', 'Ação bônus para oferecer um dado.', false],
@@ -59,6 +61,11 @@ export const dogmas = Object.fromEntries([
   ['punicao', 'Punição Divina', 7, 'long', 'Faça a prece e sofra 6d8 de dano psíquico.', 'Reduza em 1d4 a Corrupção de um alvo ou a sua.', null, false],
 ].map(([id, name, level, limit, rule, effect, duration, persistent]) =>
   [id, { name, level, limit, rule, effect, duration, persistent }]));
+
+export function dogmaEffectAt(id, level) {
+  const { effect } = dogmas[id];
+  return typeof effect === 'function' ? effect(level) : effect;
+}
 
 export const categories = {
   weapon: 'Armas', rune: 'Runas', magic: 'Magias', item: 'Inventário',

@@ -54,6 +54,10 @@ O teste envia apenas JSON simulado à rotina do hook. O hook usa o evento `PreTo
 
 As permissões do Codex e do banco continuam sendo a proteção efetiva. O hook depende de confiança local, Python 3 e um evento de ferramenta interceptado pelo Codex. Só reconhece as formas de comando e os nomes de conectores previstos. Scripts, aliases, outros clientes e chamadas indiretas podem ficar fora dessa cobertura. A regra de autorização do [AGENTS.md](../AGENTS.md) se aplica a todas as ferramentas. Use origens, perfis, dados e serviços descartáveis em validações.
 
+### Publicação do Hub
+
+O remoto `origin` aponta para `antarothhub/antarothhub.github.io` e é o destino padrão. Mantenha `legado`, de `SOS4824345/antaroth-hub`, disponível durante a transição dos jogadores. Encaminhe o push e o disparo autorizado de `pages.yml` em modo `comunicacoes` ao operador, com o repositório da organização explícito no comando. [Procedimento de publicação](migracao-endereco.md#2-publicar-no-repositório-da-organização)
+
 ### Diagnóstico no aplicativo gráfico
 
 Abra o checkout como projeto Codex **Local** e inicie uma nova sessão com o checkout como diretório de trabalho. Confira o diretório da sessão e revise o hook em **Settings → Hooks** ou em `/hooks` no CLI. O Codex carrega hooks do projeto a partir do diretório da sessão. Passar `workdir` para um comando muda onde ele executa. A escolha dos hooks continua vinculada à sessão.

@@ -250,6 +250,42 @@ class EblisTest(unittest.TestCase):
         self.assertEqual(external, [])
         expect(self.page.locator("#life")).to_have_value("")
 
+    def test_dogma_da_dor_recalcula_na_ficha_e_no_html_offline(self):
+        self.page.add_init_script("Math.random = () => 0.99")
+        self.open_sheet()
+        self.import_file({
+            "nome": "Eblis", "nivel": 3, "CAR": 2,
+            "habilidades": [{"nome": "Dogma da Dor", "desc": "Descrição fictícia anterior"}],
+        })
+        pain = self.page.locator('#dogma-ledger [data-key="dor"]')
+        pain.locator(":scope > summary").click()
+        for level, die in ((3, 4), (4, 6), (6, 8)):
+            self.enter("#level", level)
+            expect(pain).to_contain_text(f"Aliados a até 18 m recebem +1d{die}")
+        self.enter("#life", 16)
+        uses = pain.get_by_label("Usos restantes · Dor")
+        uses.fill("2")
+        uses.press("Tab")
+        pain.get_by_role("button", name="Registrar uso e ativar").click()
+        pain.get_by_role("button", name="Registrar manutenção").click()
+        pain.get_by_role("button", name="Aplicar 1d4 de dano em si").click()
+        expect(self.page.locator("#life")).to_have_value("12")
+        expect(pain).to_contain_text("1 / 2")
+        expect(pain).to_contain_text("manutenções registradas: 1")
+        with self.page.expect_download() as html_download:
+            self.page.locator("#export-html").click()
+        target = Path(self.temp.name) / "dor-offline.html"
+        html_download.value.save_as(target)
+        offline = self.browser.new_context(offline=True)
+        self.addCleanup(offline.close)
+        local = offline.new_page()
+        local.goto(target.as_uri())
+        offline_pain = local.locator('#dogma-ledger [data-key="dor"]')
+        expect(offline_pain.get_by_text("Aliados a até 18 m recebem +1d8 em testes de perícia.")).to_be_visible()
+        expect(local.locator("#life")).to_have_value("12")
+        self.enter("#level", 5, local)
+        expect(offline_pain).to_contain_text("Aliados a até 18 m recebem +1d6")
+
     def test_manual_reconstruction_and_fasting(self):
         self.open_sheet()
         self.page.get_by_role("checkbox", name="Proficiência em Reflexos").check()

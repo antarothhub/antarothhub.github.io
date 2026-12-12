@@ -1,7 +1,7 @@
 import { display, el } from './eblis-dom.js';
 import { normalizeEblis } from './eblis-import.js';
 import {
-  attributes, categories, derived, dogmas, inventoryState, maximumUses, progression,
+  attributes, categories, derived, dogmaEffectAt, dogmas, inventoryState, maximumUses, progression,
   progressionAt, remaining, skills,
 } from './eblis-rules.js';
 import { abilities, actions, lexohSkill, lexohStats, limitFor, normalizeLexoh } from './lexoh-rules.js';
@@ -47,7 +47,7 @@ function projectEblis(sheet, totals) {
     const maximum = maximumUses(sheet, id);
     return {
       name: rule.name,
-      description: [rule.rule, rule.effect, rule.duration, text(entry.description)].filter(Boolean).join('\n\n'),
+      description: [rule.rule, dogmaEffectAt(id, level), rule.duration, text(entry.description)].filter(Boolean).join('\n\n'),
       fields: [
         ['Nível', rule.level], ['Usos', maximum == null ? null : pair(remaining(sheet, id), maximum)],
         ['Estado', entry.active ? 'Ativo' : null], ['Manutenções registradas', numeric(entry.maintenance)],
