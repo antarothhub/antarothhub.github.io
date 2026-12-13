@@ -11,34 +11,38 @@ const optionalCount = value => value === null || nonnegative(value);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const diceModes = ['1d8', '2d6', '2d8'];
 
+// Classes Torres, aba Prometida, edição de 12/12/2026. As instruções da ficha ficam em actions.
 export const abilities = [
-  [1, 'mist', 'Dados de Bruma', 'O saldo volta ao máximo após um descanso longo.'],
-  [1, 'opportunity', 'Ataque Oportuno', 'Ao acertar enquanto estiver furtiva, flanqueando ou com vantagem de terreno, acrescente dano do mesmo tipo. Cada dado de Bruma gasto conta para o limite de BP por turno.'],
-  [1, 'cunning', 'Astúcia', 'Pode usar INT em Persuasão e Enganação.'],
-  [1, 'sneak', 'Sorrateira', 'Furtividade soma duas vezes o BP. Pode se esconder como ação bônus se houver cobertura, testando Furtividade contra a Percepção do alvo. A partir do nível 3, tem vantagem em Furtividade.'],
-  [2, 'smoke', 'Arma de fumaça', 'Ação bônus. Conjure uma arma leve corpo a corpo ou uma arma comum de arremesso. Pode atacar com ela como ação bônus no próximo turno. Dentro do seu Nevoeiro, conjure como ação livre e acrescente um dado do tipo da arma.'],
-  [2, 'speed', 'Celeridade', 'Deslocamento terrestre padrão de 12 m.'],
-  [3, 'sentinel', 'Sentinela nublado', 'Pode ver pelos olhos de uma sentinela a qualquer distância. Seu corpo fica cego e imóvel durante a visão. Um golpe dissipa a sentinela, que só pode ser movida com a conjuradora presente. O limite simultâneo é o BP.'],
-  [4, 'stab', 'Apunhalar I', 'Ação bônus após acertar furtivamente pelas costas, mesmo se o alvo souber da sua presença. Aplica Sangramento.'],
-  [4, 'increase1', 'Aumento de atributo I', 'Distribua dois pontos entre os atributos.'],
-  [5, 'fog', 'Nevoeiro', 'Conjure um círculo de 9 m de diâmetro centrado em ponto a até 9 m. Dentro da névoa, seus alvos têm desvantagem em Percepção contra você e seus ataques preservam a furtividade.'],
-  [5, 'extra', 'Ataque adicional', 'Em combate, faça dois ataques na mesma ação padrão.'],
-  [6, 'trap', 'Emboscada', 'Crime passa a somar AGI e INT. Em interlúdio, monte a armadilha com os materiais adequados. O resultado do teste de Crime define a DT para percebê-la.'],
-  [7, 'half', 'Semi-transparente', 'Reação contra um ataque que atinge o corpo físico. Reduz o dano pela metade, uma vez por descanso longo.'],
-  [7, 'faint', 'Apunhalar II', 'Uma vez por descanso longo. Após acertar furtivamente pelas costas um alvo alheio à sua presença, se ele tiver sofrido mais de metade dos PV, fica desacordado por 1d4 horas. Sangramento opcional.'],
-  [8, 'increase2', 'Aumento de atributo II', 'Distribua dois pontos entre os atributos.'],
-  [9, 'sea', 'Bênção do mar', 'Em interlúdio, banhe-se em água salobra para reduzir 1 de Corrupção ou recuperar 2d6 PV. Uma vez por descanso longo.'],
-  [9, 'usurp', 'Usurpar', 'Ao eliminar um alvo, recupere até dois Dados de Bruma. Limite de BP usos por descanso longo.'],
-  [10, 'limbs', 'Membros dissipados', 'Ação. Dissipe momentaneamente parte do corpo para escapar de uma contenção.'],
-  [11, 'intangible', 'Intangível', 'Reação contra um ataque que atinge o corpo físico. Nega o dano, uma vez por descanso longo.'],
-  [12, 'increase3', 'Aumento de atributo III', 'Distribua dois pontos entre os atributos.'],
-  [13, 'serene', 'Névoa serena', 'Ação. Área de 3 m de diâmetro ao redor de um alvo a até 9 m. Tenacidade com VIG evita sono de 1d4 horas. Acordar um alvo exige uma ação completa.'],
-  [14, 'silence', 'Favorecer o silêncio', 'Ação. Suprime o som em círculo de 9 m de diâmetro centrado em ponto a até 18 m enquanto estiver ativa.'],
-  [15, 'mistForm', 'Enevoar-se', 'Pode se tornar névoa livremente. A aplicação em cena fica com a mestra.'],
+  [1, "mist", "Dados de Névoa", "Estes dados são necessários para a utilização de muitas das habilidades de sua personagem. Eles são todos recuperados após um descanso longo."],
+  [1, "opportunity", "Ataque oportuno I", "Ao acertar um ataque, caso esteja furtivo, flanqueado ou com vantagem de terreno, você pode adicionar 1d8 de mesmo tipo ao resultado do dano, consumindo um dado de névoa para cada dado adicionado. O seu máximo de dados adicionados desta forma por turno é equivalente ao seu bônus de proficiência."],
+  [1, "cunning", "Astúcia", "As perícias “persuasão” e “enganação”, agora podem ser realizadas com o atributo INT ao invés de CAR."],
+  [1, "sneak", "Sorrateira I", "Você pode usar ação “se esconder” (para entrar em furtividade) como uma ação bônus. Rode um teste de furtividade, contra a percepção do alvo para estar furtivo em relação a ele. Para usar esta habilidade é necessário ter algum lugar para se esconder. Some também, duas vezes os seu bônus de proficiência na perícia “furtividade”."],
+  [2, "smoke", "Arma de fumaça", "Como uma ação bônus, conjura uma arma corpo-a-corpo leve ou uma arma longa-distância arremessável comum, o dano da arma será do tipo da arma escolhida (contundente, perfurante ou cortante). Usar esta habilidade consome 1 dado de névoa. Você pode atacar com esta arma como uma ação bônus em seu próximo turno."],
+  [2, "speed", "Celeridade", "Aumenta o deslocamento padrão terrestre de 9m para 12m."],
+  [3, "sentinel", "Sentinela nublado", "Conjura uma sentinela espiã, pequena, feita de fumaça, a qual, pode ser acessada por você a qualquer distância, te permitindo enxergar pelos olhos dela. Quando acessa a visão de uma de seus sentinelas, seu corpo se torna iḿovel e cego. Qualquer sentinela pode ser facilmente dissipada por qualquer um que a atinja e elas não podem se mover ou ser movidas, a não ser que seu conjurador esteja presente no local onde as colocou. O número máximo de sentinelas que podem ser conjuradas simultâneamente por você é igual ao seu bônus de proficiência."],
+  [3, "sneak2", "Sorrateira II", "Você possui vantagem em testes de furtividade."],
+  [3, "opportunity2", "Ataque oportuno II", "O dano de seu ataque oportuno aumenta para 2d6 por dado de névoa."],
+  [4, "stab", "Apunhalar I", "Ao acertar furtivamente um alvo pelas costas, mesmo que ele esteja ciente da sua presença, sofrerá, junto ao somatório do dano, a condição “sangramento”. Esta habilidade consome 2 dados de névoa.\nDuração: Ação bônus, tomada após acertar um ataque"],
+  [4, "increase1", "Aumento de atributo I", "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+  [5, "fog", "Nevoeiro", "Conjura um nevoeiro mágico de 9 metros de diâmetro centrado em um ponto a até 9 metros de você. Enquanto estiver no nevoeiro, o alvo de seus ataques terá desvantagem em testes de percepção contra você, e você poderá atacar ele sem perder sua furtividade. Dentro do nevoeiro, é possível conjurar sua “arma de fumaça” como uma ação livre, e o dano dela é aumentado em 1 dado de mesmo tipo. ESta habilidade gasta 4 pontos de névoa"],
+  [5, "extra", "Ataque adicional", "Você pode realizar dois ataques em uma mesma ação padrão durante uma cena de combate."],
+  [5, "opportunity3", "Ataque oportuno II", "O dano de seu ataque oportuno aumenta para 2d8 por dado de névoa."],
+  [6, "trap", "Emboscada", "Os testes de crime realizados com este personagem somam ambos os bônus de AGI e de INT. Durante uma cena de interlúdio, o seu personagem pode montar uma armadilha em um ambiente que ele acredita ser propício. Para isso, realize um teste de crime, que determinará a DT para o alvo perceber ou identificar a armadilha. A armadilha pode ter os seguintes efeitos, para cada efeito, são necessários dados de névoa e materiais específicos:\nMachucar: São necessários objetos cortantes, perfurantes, grandes quedas ou etc. Gaste 1 dado de névoa, dentro de um máximo equivalente ao seu bônus de proficiência, para cada dado gasto, adicione 1d8+INT pontos de dano do mesmo tipo do material utilizado.\nEnvenenar: É necessário veneno e algo que o transfira para o alvo. Consome 2 dados de névoa, e deixa o alvo envenenado, caso ele não passe em um teste de Tenacidade com VIG, de DT igual a 8+BP+AGI+INT.\nInfeccionar: É necessário um objeto contaminado, como um prego enferrujado, que atravesse a pele do alvo. Consome 3 dados de névoa e deixa o alvo infeccionado, caso ele não passe em um teste de Tenacidade com VIG, de DT igual a 8+BP+AGI+INT.\nIncendiar: Precisa de um combustível inflamável. Consome 3 dados de névoa e deixa o alvo com a condição em chamas.\nParalisar: Precisa de alguma toxina ou remédio, etc que possua a capacidade de tirar o movimento de um alvo. Consome 4 dados de névoa e deixa o alvo paralisado, a DT para se livrar da paralisia é igual a 8+BP+INT.\nCegar: Precisa de algum objeto de intensa luminosidade, ou que interfira na visão do alvo. Consome 3 dados de névoa, o alvo fica cego pela duração de 1d4 turnos."],
+  [7, "half", "Semi-transparente", "Como uma reação, caso lhe seja desferido um ataque, que atinja o seu corpo físico (e não mental ou espiritual), use esta habilidade para reduzir pela metade o dano do ataque. Esta habilidade gasta 5 dados de névoa e pode ser usada uma vez a cada descanso longo."],
+  [7, "faint", "Apunhalar II", "Ataque furtivamente um alvo, alheio de sua presença, pelas costas. Ao fazer isso, após o somatório do dano, caso o mesmo tenha sofrido mais da metade dos seus pontos de vida, cairá desacordado por 1d4 horas, o efeito de sangramento é opcional. Esta habilidade pode ser usada apenas uma vez a cada descanso longo.\nDuração: Ação bônus, tomada após acertar um ataque."],
+  [8, "increase2", "Aumento de atributo II", "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+  [9, "sea", "Benção do mar", "O mar se desdobra a seu favor, uma vez durante uma cena de interlúdio, caso encontre um corpo hídrico salobro, como um mar ou o próprio oceano, se banhe sobre suas águas e reduza 1 ponto de corrupção, ou recupere 2d6 pontos de vida. Esta habilidade só pode ser usada uma vez a cada descanso longo."],
+  [9, "usurp", "Usurpar", "Ao eliminar um alvo, recupera 2 dados de névoa. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de proficiência a cada descanso longo."],
+  [10, "limbs", "Membros dissipados", "Como uma ação, você pode tornar apenas parte do seu corpo fumaça para escapar de alguma situação complicada. Se estiver presa pelos pés, eles se soltam, se estiver sendo segurada pelo braço, ele se solta, etc. Esta habilidade dura apenas momentaneamente durante sua ação e consome 3 dados de névoa."],
+  [11, "intangible", "Intangível", "Como uma reação, caso lhe seja desferido um ataque, que atinja o seu corpo físico (e não mental ou espiritual), use esta habilidade para negar o dano do ataque. Esta habilidade gasta 8 dados de névoa e pode ser usada uma vez a cada descanso longo."],
+  [12, "increase3", "Aumento de atributo III", "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+  [13, "serene", "Névoa serena", "Como uma ação, conjure uma névoa densa que preenche uma área circular de 3m de diâmetro ao redor de um alvo a 9m de você. Todos dentro da área, precisam realizar um teste de Tenacidade com VIG, com DT igual a 8+BP+INT. Aqueles que falharem são afetados e caem no sono por 1d4 horas. É necessária uma ação completa para acordar um alvo desta magia. Esta habilidade consome 4 dados de névoa."],
+  [14, "silence", "Favorecer o silêncio", "Como uma ação, conjure uma névoa rasa quase imperceptível, que preenche um círculo de 9m de diâmetro em ponto em até 18m de você, dentro desta área, é impossível emitir som (enquanto a magia estiver ativa). Esta habilidade consome 4 dados de névoa."],
+  [15, "mistForm", "Enevoar-se", "Você atingiu a maestria de suas habilidades e finalmente é capaz de utilizar e virar névoa livremente."],
 ].map(([level, id, name, description]) => ({ level, id, name, description }));
 
 export const actions = {
-  opportunity: { confirm: 'Acertei e estou furtiva, flanqueando ou com vantagem de terreno.' },
+  opportunity: { confirm: 'Acertei e estou furtiva, flanqueado ou com vantagem de terreno.' },
   smoke: { cost: 1 },
   stab: { cost: 2, confirm: 'Acertei furtivamente pelas costas.' },
   fog: { cost: 4 },
@@ -193,7 +197,7 @@ export function nextTurn(sheet) {
 
 export function longRest(sheet, confirmed) {
   const { mistMax } = lexohStats(sheet);
-  if (!confirmed || mistMax === null) throw new Error('Confirme o descanso longo e informe o máximo de Bruma.');
+  if (!confirmed || mistMax === null) throw new Error('Confirme o descanso longo e informe o máximo de Dados de Névoa.');
   sheet.mist.balance = mistMax;
   nextTurn(sheet);
   for (const [id, action] of Object.entries(actions)) {
@@ -255,10 +259,10 @@ export function applyAbility(sheet, id, request = {}, random = Math.random) {
     cost = trap.cost;
   }
   if (cost && (sheet.mist.balance === null || sheet.mist.balance < cost)) {
-    throw new Error('Informe um saldo de Bruma suficiente para este custo.');
+    throw new Error('Informe um saldo de Dados de Névoa suficiente para este custo.');
   }
 
-  let result = cost ? 'Gasto de ' + cost + ' em Bruma registrado.' : 'Uso registrado.';
+  let result = cost ? 'Gasto registrado: ' + cost + (cost === 1 ? ' Dado de Névoa.' : ' Dados de Névoa.') : 'Uso registrado.';
   switch (id) {
     case 'opportunity': {
       const [count, sides] = stats.opportunityDice.split('d').map(Number);
@@ -297,11 +301,11 @@ export function applyAbility(sheet, id, request = {}, random = Math.random) {
       } else throw new Error('Informe os valores de Vida ou Corrupção antes de aplicar o benefício.');
       break;
     case 'usurp': {
-      if (sheet.mist.balance === null || stats.mistMax === null) throw new Error('Informe o saldo e o máximo de Bruma.');
+      if (sheet.mist.balance === null || stats.mistMax === null) throw new Error('Informe o saldo e o máximo de Dados de Névoa.');
       const gain = Math.min(2, stats.mistMax - sheet.mist.balance);
-      if (gain <= 0) throw new Error('A Bruma já atingiu o máximo.');
+      if (gain <= 0) throw new Error('Os Dados de Névoa já estão no máximo.');
       sheet.mist.balance += gain;
-      result = gain + ' Dado(s) de Bruma recuperado(s).';
+      result = gain + (gain === 1 ? ' Dado de Névoa recuperado.' : ' Dados de Névoa recuperados.');
       break;
     }
     case 'serene': {

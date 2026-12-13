@@ -4,11 +4,19 @@ A Bíblia de Antaroth confirma a classe Prometida no dossiê § 6.2 e na anotaç
 
 A conferência da edição de 12/12/2026 encontrou a mesma tabela de progressão e as mesmas regras de classe da transcrição anterior. Continua valendo a redação própria de Bênção do Mar da Prometida. [Fontes e comparação](fontes-regras.md)
 
+## Fidelidade ao texto oficial
+
+A ficha e o Observatório reutilizam os parágrafos da [aba Prometida](https://docs.google.com/document/d/1z0NbGwoJEFbDRye3iHhjwif9gsszBdE_GVnydzgmqkk/edit?tab=t.wz9lr4cwwni3) lida diretamente na edição de 12/12/2026. A correção comunicada pela mestra é Dados de Névoa. Os identificadores internos `mist`, `mistMax` e a leitura de chaves de backups legados foram preservados.
+
+A ficha passou a exibir os graus separados de Sorrateira e Ataque oportuno, a duração de Apunhalar, a descrição completa de Nevoeiro e os seis efeitos de Emboscada. A fonte usa o título Ataque oportuno II tanto no nível 3 quanto no nível 5. Os dois títulos são preservados com seus níveis. A rolagem automática usa 2d6 e 2d8, respectivamente. Confirme com a mestra se o título do nível 5 deve ser III e se “flanqueado” no grau I descreve exatamente a posição pretendida.
+
+Os botões, confirmações, cálculos e resultados ficam fora da transcrição. A edição direta de Dados de Névoa segue o limite do botão de aumento e preserva reduções de um saldo já acima do máximo.
+
 ## Progressão implementada
 
-| Nível | BP | Máximo de Bruma | Neste nível |
+| Nível | BP | Máximo de Névoa | Neste nível |
 | --- | ---: | --- | --- |
-| 1 | 2 | 8 + INT | Dados de Bruma, Ataque Oportuno 1d8, Astúcia, Sorrateira I |
+| 1 | 2 | 8 + INT | Dados de Névoa, Ataque oportuno I (1d8), Astúcia, Sorrateira I |
 | 2 | 2 | 8 + INT | Arma de fumaça, Celeridade (12 m terrestres) |
 | 3 | 2 | 9 + INT | Sentinela nublado, Sorrateira II (vantagem), Ataque Oportuno 2d6 |
 | 4 | 3 | 9 + INT | Apunhalar I, aumento de atributo I |
@@ -26,7 +34,7 @@ A conferência da edição de 12/12/2026 encontrou a mesma tabela de progressão
 
 No nível 1, Vida máxima usa 26 + VIG. Nos demais, informe o Vigor de cada nível ou lance os PV máximos manualmente. Corrupção máxima é 10 + CAR. Defesa é 12 + AGI. Luta, Crime e Furtividade são proficiências obrigatórias, com 6 + INT adicionais. Os ajustes de atributo registrados pelo jogador têm prioridade. A ficha não distribui os pontos concedidos nos níveis 4, 8 e 12.
 
-O gasto em Ataque Oportuno é acumulado por turno. A ação **Próximo turno** repõe o limite e libera a reação do novo turno, sem recuperar Bruma. Marque as reações comuns nos ajustes de combate quando usar Esquiva ou Bloqueio. O descanso longo exige confirmação das condições da p. 8 do PDF e recupera a Bruma e usos indicados pela classe. A jogadora confirma circunstâncias como cobertura, acerto, materiais, interlúdio, ataque ao corpo físico ou eliminação de um alvo. A ficha calcula custos, rolagens, limites e resultados que independem da ficção.
+O gasto em Ataque Oportuno é acumulado por turno. A ação **Próximo turno** repõe o limite e libera a reação do novo turno, sem recuperar Névoa. Marque as reações comuns nos ajustes de combate quando usar Esquiva ou Bloqueio. O descanso longo exige confirmação das condições da p. 8 do PDF e recupera a Névoa e usos indicados pela classe. A jogadora confirma circunstâncias como cobertura, acerto, materiais, interlúdio, ataque ao corpo físico ou eliminação de um alvo. A ficha calcula custos, rolagens, limites e resultados que independem da ficção.
 
 ## Divergências e arbitragem
 
@@ -35,7 +43,7 @@ O gasto em Ataque Oportuno é acumulado por turno. A ação **Próximo turno** r
 - A ficha interpreta Sorrateira I como dois BP no total de Furtividade. A vantagem entra no nível 3. Quando a sobrecarga impõe desvantagem ao atributo usado em Furtividade, escolha o modo definido pela mestra.
 - A capacidade normal do inventário é 6 + FOR, com ajuste manual, e a sobrecarga permite até dois espaços extras. Acima da capacidade normal, o deslocamento de Celeridade passa de 12 m para 6 m, ou à metade do valor manual. A desvantagem em FOR, AGI e VIG também se aplica ao teste de Crime da Emboscada, que inclui AGI.
 - Para Machucar, cada dado gasto acrescenta 1d8 + INT. O limite de BP vale para esse efeito. A ficha calcula a DT para perceber a armadilha com Crime e mostra as DTs e durações descritas por efeito. A seleção pressupõe os materiais confirmados e não os retira de um inventário por conta própria.
-- Apunhalar II menciona um uso por descanso longo e não declara um gasto próprio de Bruma. O controle registra o uso e a duração do desmaio. A mestra decide como combinar o Sangramento opcional com Apunhalar I e seu custo explícito de dois dados.
+- Apunhalar II menciona um uso por descanso longo e não declara um gasto próprio de Névoa. O controle registra o uso e a duração do desmaio. A mestra decide como combinar o Sangramento opcional com Apunhalar I e seu custo explícito de dois dados.
 - A classe não especifica arredondamento de dano ímpar em Semi-transparente, duração para Nevoeiro e Favorecer o silêncio ou parâmetros adicionais de Enevoar-se. A ficha exibe metade exata de um dano informado, registra os custos conhecidos e deixa a aplicação desses efeitos a cargo da mestra.
 
 ## Dados, importação e futura conta

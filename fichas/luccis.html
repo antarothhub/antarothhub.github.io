@@ -57,7 +57,7 @@
         </div>
         <dl class="stats" id="combat-stats"></dl>
         <div class="actions combat-actions"><button type="button" id="roll-open">Rolar perícia</button><button type="button" id="reaction-open" hidden>Declarar reação</button></div>
-        <p id="reaction-rule" class="hint">Declare a reação antes da rolagem de ataque. Resistência Mágica permite Bloqueio contra magia e mantém o teste de resistência.</p>
+        <p id="reaction-rule" class="hint">Use Declarar reação para registrar Esquiva ou Bloqueio. Marque se o ataque é mágico.</p>
         <details>
           <summary>Ajustes de combate</summary>
           <div class="fields" id="combat-settings"></div>
@@ -103,6 +103,7 @@
         <div class="actions"><button type="button" id="next-turn" hidden>Próximo turno</button><button type="button" id="end-scene" hidden>Encerrar cena</button><button type="button" id="rest" hidden>Registrar descanso</button></div>
         <p id="class-feedback" role="status" class="hint" hidden></p>
         <div id="soul-records"></div>
+        <p class="hint">Regras oficiais · Classes Torres</p>
         <div id="class-abilities"></div>
         <details id="class-custom"><summary>Registros personalizados</summary>
         <div class="actions"><button type="button" data-add="ability">Adicionar habilidade</button><button type="button" data-add="resource">Adicionar recurso</button></div>
@@ -224,7 +225,7 @@
   </dialog>
   <dialog id="class-dialog" aria-labelledby="class-dialog-title">
     <h2 id="class-dialog-title"></h2>
-    <p id="class-dialog-summary"></p>
+    <div id="class-dialog-summary"></div>
     <form id="class-form">
       <div id="class-action-fields"></div>
       <p id="class-action-result" role="status" hidden></p>

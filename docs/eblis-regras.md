@@ -16,6 +16,12 @@ A edição de 12/12/2026 acrescentou a progressão da Dor. A redação anterior 
 | Capacidade compartilhada, posse, bolsa e exceção de Consumir Arcano | PDF, pp. 6 e 11. Classes Torres, aba Mártir, Mais Runas e Consumir Arcano |
 | Pacto da Morte e descanso | PDF, p. 8 para os critérios de repouso. Classes Torres, aba Mártir, Pacto da Morte e referências de recarga |
 
+## Fidelidade das descrições
+
+A edição vigente de *Classes Torres* modificada em 12/12/2026 às 19h56 em Araguaína foi conferida diretamente. A ficha, o HTML autônomo e o Observatório usam as 21 descrições de habilidades da aba Mártir e os 15 textos de dogmas, com pré-requisito e demais linhas conforme a fonte. Os controles e cálculos da ficha permanecem separados. Um texto que veio de backup continua disponível como descrição importada.
+
+As redações recuperaram condições anteriormente resumidas, como excluir testes de ataque da Confissão, transferir o dado do Dogma do Mártir com ação bônus e calcular a cura da Fome em um raio de 9 m. A Dor expõe o texto oficial completo e calcula separadamente o bônus do nível atual. Os efeitos em alvos externos e os requisitos narrativos são resolvidos à mesa. Invólucro da Dor pode ser usado uma vez por descanso segundo a fonte. O botão de descanso de Invólucro da Dor libera esse uso para uma nova entrada em Morrendo. O descanso longo também libera Invólucro e repõe os recursos cuja regra exige descanso longo. [Mártir](https://docs.google.com/document/d/1z0NbGwoJEFbDRye3iHhjwif9gsszBdE_GVnydzgmqkk/edit?tab=t.0) · [Lista de dogmas](https://docs.google.com/document/d/1z0NbGwoJEFbDRye3iHhjwif9gsszBdE_GVnydzgmqkk/edit?tab=t.nx2d8fipb1bh)
+
 ## Pontos de interpretação
 
 | Regra | Comportamento da ficha |

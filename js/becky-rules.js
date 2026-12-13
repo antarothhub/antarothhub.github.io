@@ -9,32 +9,40 @@ const sum = (a, b) => a === null || b === null ? null : a + b;
 const count = value => value === null || (Number.isSafeInteger(value) && value >= 0);
 const map = value => value && typeof value === 'object' && !Array.isArray(value);
 
+// Transcrição da aba Comandante de Classes Torres. O segundo campo mantém a chave das ações.
 export const commanderReference = [
-  [1, 'Entidades do Mar', 'Invoque sem gastar ação. Dê um comando a uma entidade como ação bônus. As entidades usam seu BP e se recuperam no fim de um descanso ou por 3 Pontos de Comando.'],
-  [1, 'Fenrir · Atacar', '1 ponto · Luta com FOR, 2d6 cortante no acerto. Vida máxima: 10 + máximo de Pontos de Comando + CAR. FOR +4, VIG +2, Luta e Tenacidade.'],
-  [1, 'Cerberus · Aquaterapia', '1 ponto · Cura 1d8 PV. Vida máxima igual ao máximo de Pontos de Comando. SEN +4, AGI +2, Medicina.'],
-  [1, 'Argos · Bolha de Fuga', '1 ponto · +2 Esquiva até o fim da cena, um alvo por vez, sem acúmulo. Vida máxima igual ao máximo de Pontos de Comando. AGI +4, SEN +2, Reflexos.'],
-  [1, 'Retirada', 'Ação de movimento para resgatar um aliado caído ao alcance mantendo o deslocamento. Sem custo em pontos.'],
-  [1, 'Evasiva', '2 pontos · +5 Esquiva, sem consumir reação, uma vez por turno.'],
-  [2, 'Bênção do Mar', 'Em interlúdio, banhe-se em um corpo d’água para retirar uma condição negativa ou 1 de Corrupção. Uma vez por descanso longo.'],
-  [3, 'Fenrir · Aguardar e Defender', '2 pontos · Use a ação da entidade para proteger um alvo. Reduza o dano pela metade e registre o dano na entidade conforme arbitragem.'],
-  [3, 'Cerberus · Curar pelo Sal', '2 pontos · Medicina contra 20 − Tenacidade para cessar envenenamento, queimadura ou sangramento de um ataque.'],
-  [3, 'Incentivar', '2 pontos · Ação bônus, 1d4 aliados que possam ouvir recebem +1d4 nos próximos testes até o fim da cena.'],
-  [4, 'Argos · Bombardear Água', '2 pontos · Metade do deslocamento e −2 em Esquiva, Defesa e Bloqueio. Efeito sem acúmulo.'],
-  [4, 'Derrubar', '2 pontos · Após um acerto físico, o alvo testa Luta contra 8 + BP + FOR. Aplique a condição conforme a fonte.'],
-  [4, 'Aumento de Atributo I e Invocação Potente I', 'Distribua 2 pontos de atributo. Some CAR à cura de Cerberus e ao dano de Fenrir.'],
-  [5, 'Fenrir · Imobilizar', '4 pontos · Teste oposto de Luta com FOR. O alvo precisa superar Fenrir ou fica imobilizado e concede vantagem aos ataques.'],
-  [5, 'Cerberus · Água Doce', '4 pontos no sucesso · Medicina contra 20 − Tenacidade para curar 6d8 PV de um alvo em Morrendo. Atributo sujeito à mestra.'],
-  [5, 'Ataque Adicional', 'Dois ataques numa ação padrão durante uma cena de combate.'],
-  [6, 'Invocação Potente II', 'A fonte acrescenta BP à cura de Cerberus e ao dano de Fenrir. A combinação dos dois graus depende da mestra.'],
-  [7, 'Argos · Espelho d’Água', '5 pontos · Cilindro de 6 m por 9 m. Atletismo com FOR contra 8 + BP + CAR para atravessar. Consulte a mestra para a DT de Tenacidade do fôlego.'],
-  [7, 'Comando Oportuno', '3 pontos · Reação, uma vez por descanso longo. Um aliado em combate ataca se obedecer, com dano crítico no acerto.'],
-  [7, 'Sacrifício da Capitã', 'Sem ação. Receba metade do dano de uma entidade ou ganhe +1 Corrupção para recuperar uma destruída. CAR usos por descanso.'],
-  [8, 'Aumento de Atributo II e Focar Entidade I', 'Distribua 2 pontos de atributo. Gaste 2 Pontos de Comando para uma ação adicional da entidade no turno.'],
-  [9, 'Invocação Favorita', 'Escolha uma entidade. Reduza em 1 o custo das ações dela, com mínimo de 1.'],
-  [10, 'Focar Entidade II', 'Mais 2 Pontos de Comando para uma segunda ação adicional da entidade no turno.'],
-  [12, 'Aumento de Atributo III', 'Distribua 2 pontos de atributo.'],
-  [15, 'Imperatriz do Mar', 'A fonte descreve a conexão com o mar. O efeito mecânico ainda precisa de definição.'],
+  [1, 'Pontos de Comando', 'São os pontos necessários para utilizar as habilidades de sua personagem, os quais são todos recuperados em um descanso.', 'Pontos de comando'],
+  [1, 'Entidades do Mar', 'Sem gastar ação, você pode conjurar uma de suas entidades do mar, como uma ação bônus, você pode ordenar 1 delas para realizar 1 comando, de acordo com a lista abaixo. Quando uma entidade é destruída, ela se recupera ao final de um descanso, ou após gastar 3 pontos de comando. O bônus de proficiência de suas entidades é equivalente ao seu.', 'Entidades do mar'],
+  [1, 'Fenrir', 'Vida: 10 + seu máximo de pontos de comando + seu CAR. FOR: +4. VIG: +2. Perícias: Luta, Tenacidade.'],
+  [1, 'Cerberus', 'Vida: Seu máximo de pontos de comando. SEN: +4. AGI: +2. Perícias: Medicina.'],
+  [1, 'Argos', 'Vida: Seu máximo de pontos de comando. AGI: +4. SEN: +2. Perícias: Reflexos.'],
+  [1, 'Manobras de Combate', 'O usuário pode utilizar suas manobras de combate de acordo com a lista abaixo, desde que cumpra seus pré-requisitos.', 'Manobras de combate'],
+  [1, 'Fenrir · Atacar', 'A criatura realiza um ataque de luta com FOR, projetando um pseudópode, na forma de uma espada, acertando o alvo e causando 2d6 pontos de dano cortante. Custo: 1 ponto de comando'],
+  [1, 'Cerberus · Aquaterapia', 'Seu toque úmido e quente acalma as dores da carne, recuperando 1d8 pontos de vida de um alvo. Custo: 1 ponto de comando'],
+  [1, 'Argos · Bolha de Fuga', 'Aumenta em +2 a esquiva de um alvo, até o final de uma cena. Não possui efeito acumulativo. Afeta apenas um alvo por vez. Custo: 1 ponto de comando', 'Argos · Bolha de fuga'],
+  [1, 'Retirada', 'Caso um aliado em seu alcance esteja caído, como uma ação de movimento, você pode resgatá-lo sem diminuir o seu deslocamento. Custo: sem custo'],
+  [1, 'Evasiva', 'Você decide focar em desviar dos golpes dos seus inimigos. Sem gastar sua reação, adicione +5 a sua esquiva para evitar ser atingida. Esta habilidade pode ser usada uma vez por turno. Custo: 2 pontos de comando'],
+  [2, 'Bênção do Mar', 'O mar se desdobra a seu favor, uma vez durante uma cena de interlúdio, caso encontre um corpo hídrico, como um rio ou o próprio oceano, se banhe sobre suas águas e reduza uma condição negativa ou 1 ponto de corrupção. Esta habilidade só pode ser usada uma vez a cada descanso longo.', 'Benção do mar'],
+  [3, 'Fenrir · Aguardar e Defender', 'A criatura gasta sua ação para proteger um alvo pré-definido reduzindo pela metade o dano dirigido a ela, tomando assim este dano em seus pontos de vida. Pré-requisito: Nv 3 Custo: 2 pontos de comando', 'Fenrir · Aguardar e defender'],
+  [3, 'Cerberus · Curar pelo Sal', 'Caso um aliado seu tenha sido afligido por um ataque que o tenha causado envenenamento, queimadura ou sangramento, realize um teste de medicina para cessar o efeito. DT=20-Tenacidade do alvo. Pré-requisito: Nv 3 Custo: 2 pontos de comando', 'Cerberus · Curar pelo sal'],
+  [3, 'Incentivar', 'Como uma ação bônus, utilizando de estímulos verbais, você incentiva 1d4 aliados, os quais possam te ouvir, adicionando 1d4 no valor dos dados de seus próximos testes até o fim da cena. Pré-requisito: Nv 3 Custo: 2 pontos de comando'],
+  [4, 'Argos · Bombardear Água', 'São despejadas bombas de água sobre o alvo para molhá-lo, seu deslocamento é reduzido pela metade devido ao peso da água, e sua esquiva, defesa e bloqueio são reduzidos em 2. Esta habilidade não causa efeito acumulativo. Pré-requisito: Nv 4 Custo: 2 pontos de comando', 'Argos · Bombardear água'],
+  [4, 'Derrubar', 'Ao acertar um ataque físico, use esta habilidade, o alvo deverá realizar um teste de luta, com DT = 8 + BP + FOR para resistir ao efeito de “derrubado”. Em caso de falha, o alvo perderá sua movimentação durante o seu próximo turno, ainda podendo atacar, e gastando sua ação de movimento para ficar de pé. Ataques contra alvos derrubados possuem 1 dado de vantagem. Pré-requisito: Nv 4 Custo: 2 pontos de comando'],
+  [4, 'Aumento de Atributo I', 'Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar.', 'Aumento de atributo I'],
+  [4, 'Invocação Potente I', 'Adicione seu CAR a cura de cerberus e ao dano de fenrir.', 'Invocação potente I'],
+  [5, 'Fenrir · Imobilizar', 'A entidade realiza um teste de luta com FOR, contra o alvo, que deve fazer o mesmo teste e tirar um valor maior para passar. Em caso de falha, a criatura fica imobilizada, não podendo se deslocar. Qualquer ataque realizado contra ela neste estado é feito com vantagem. Pré-requisito: Nv 5 Custo: 4 pontos de comando'],
+  [5, 'Cerberus · Água Doce', 'A entidade utiliza o toque de sua água curativa para estabilizar um alvo que tenha entrado em morrendo. Jogue um teste de Medicina com DT = 20 - Tenacidade do alvo, em caso de sucesso, recupere 6d8 pontos de vida dele. Em caso de falha, os pontos de comando não são consumidos. Pré-requisito: Nv 5 Custo: 4 pontos de comando', 'Cerberus · Água doce'],
+  [5, 'Ataque Adicional', 'Você pode realizar dois ataques em uma mesma ação padrão durante uma cena de combate.', 'Ataque adicional'],
+  [6, 'Invocação Potente II', 'Adicione seu BP  a cura de cerberus e ao dano de fenrir.', 'Invocação potente II'],
+  [7, 'Argos · Espelho d’Água', 'Cria uma barreira densa e espessa feita de água ao redor do alvo, em formato cilíndrico de 6m de diâmetro por 9m de altura, onde o deslocamento é cortado pela metade. Para nadar através dela o alvo deverá suceder em um teste de atletismo com FOR de DT igual  8 + BP + CAR. Caso o alvo falhe no teste, seu deslocamento será nulo, caso o alvo encerre seu turno dentro do cilindro, ele começa a se afogar, precisando realizar um teste de tenacidade com VIG para manter o fôlego. Se o alvo falhar em 3 testes de tenacidade ele morre afogado. Pré-requisito: Nv 7 Custo: 5 pontos de comando', 'Argos · Espelho d’água'],
+  [7, 'Comando Oportuno', 'Você é analítico e percebe a hora certa de atacar. Como uma reação, escolha um aliado seu, o qual esteja em combate, e avise-o para atacar um alvo desejado, caso seu aliado obedeça, ele poderá rolar um teste de ataque, com uma arma, que se acertar, causará dano crítico. Você pode utilizar esta habilidade 1 vez a cada descanso longo Pré-requisito: Nv 7 Custo: 3 pontos de comando', 'Comando oportuno'],
+  [7, 'Sacrifício da Capitã', 'Caso uma de suas entidades do mar seja atacada, ao invés de ela tomar o dano completo, você poderá optar por tomar metade deste dano em seus pontos de vida.  Você também pode optar por aumentar em 1 ponto a sua corrupção para trazer de volta uma de suas entidades destruídas. Esta habilidade não gasta ação e pode ser usada um número de vezes igual ao seu CAR a cada descanso.', 'Sacrifício da capitã'],
+  [8, 'Aumento de Atributo II', 'Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar.', 'Aumento de atributo II'],
+  [8, 'Focar Entidade I', 'Gaste 2 pontos de comando para ter uma ação adicional com uma de suas entidades durante 1 turno.', 'Focar entidade I'],
+  [9, 'Invocação Favorita', 'Escolha uma de suas invocações do mar. Ações realizadas com ela tem custo reduzido em 1 ponto de comando. As ações das suas entidades não podem possuir custo igual a 0.', 'Invocação favorita'],
+  [10, 'Focar Entidade II', 'Gaste 2 pontos de comando a mais para ter uma segunda ação adicional com uma de suas entidades durante 1 turno.', 'Focar entidade II'],
+  [12, 'Aumento de Atributo III', 'Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar.', 'Aumento de atributo III'],
+  [15, 'Imperatriz do Mar', 'Sua conexão com a água atinge um novo nível.', 'Imperatriz do mar'],
 ];
 
 export function newBecky() {
@@ -227,7 +235,7 @@ export function recordCommander(sheet, action, options = {}, random = Math.rando
       if (!row || !rule || level < row[0]) throw new Error('A habilidade ainda não está disponível.');
       if (entity && (state.entities[entity] !== 'active' || !options.order)) throw new Error('Invoque a entidade e confirme a ação usada para ordenar.');
       cost = rule.cost && entity === state.favorite && level >= 9 ? Math.max(1, rule.cost - 1) : rule.cost;
-      result = row[2];
+      result = 'Ação registrada. Consulte Regras da classe para aplicar o efeito.';
       if (action === 'Evasiva') {
         if (state.evasive) throw new Error('Evasiva já foi registrada neste turno.');
         state.evasive = true;
@@ -252,7 +260,10 @@ export function recordCommander(sheet, action, options = {}, random = Math.rando
         result = 'Rolagem base: ' + amount + (entity === 'Fenrir' ? ' de dano cortante.' : ' PV recuperados no alvo.');
         if (level >= 4 && level < 6 && sheet.attributes.CAR !== null) result += ' Com Invocação Potente I: ' + (amount + sheet.attributes.CAR) + '.';
         if (level >= 4 && sheet.attributes.CAR === null) result += ' Use o CAR confirmado para Invocação Potente I.';
-        if (level >= 6) result += ' Aplique Invocação Potente conforme decisão da mestra sobre CAR e BP.';
+        if (level >= 6) {
+          if (stats.bp !== null) result += ' Com Invocação Potente II (BP): ' + (amount + stats.bp) + '.';
+          result += ' Confirme com a mestra como combinar CAR e BP.';
+        }
       }
       if (action === 'Incentivar') result = die(4) + ' aliado(s); cada um recebe +1d4 nos testes previstos.';
       if (action === 'Derrubar' && stats.bp !== null && sheet.attributes.FOR !== null) result = 'Luta do alvo · DT ' + (8 + stats.bp + sheet.attributes.FOR) + '.';

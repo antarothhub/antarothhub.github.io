@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   advanceDeath, canUseDogma, dogmaEffectAt, dogmas, maximumUses, newSheet, progression,
-  recordDogmaUse, recordHeterodoxUse, recordLongRest, setDogmaKnown, updateLife,
+  recordDogmaUse, recordHeterodoxUse, recordLongRest, recordRest, setDogmaKnown, updateLife,
 } from '../js/eblis-rules.js';
 
 test('Mártir concede cada habilidade no nível oficial', () => {
@@ -48,9 +48,12 @@ test('Dogma da Dor acompanha a progressão sem alterar seu custo ou alcance', ()
     assert.equal(dogmaEffectAt('dor', level), 'Aliados a até 18 m recebem +1d' + die + ' em testes de perícia.');
     assert.equal(maximumUses(sheet, 'dor'), 3);
   }
-  assert.match(dogmas.dor.rule, /1d4 de dano por rodada/);
-  assert.equal(dogmas.dor.duration, 'Ação para ativar, ação bônus para manter.');
-  assert.equal(dogmaEffectAt('fome', 15), dogmas.fome.effect);
+  assert.match(dogmas.dor.officialText.join(' '), /causando 1d4 de dano toda rodada/);
+  assert.equal(dogmas.dor.officialText.at(-1), 'Duração: Ação para ativar o dogma, ação bônus para manter.');
+  assert.match(dogmaEffectAt('fome', 15), /círculo de 9m de raio/);
+  assert.equal(dogmas.dor.officialText[0], 'Pré-requisito: Nv 1');
+  assert.match(dogmas.dor.officialText.join(' '), /1d6  a partir do nível 4 e aumenta para 1d8 a partir do nível 6/);
+  assert.match(dogmas.confissao.officialText.join(' '), /sem considerar testes de ataque/);
 });
 
 test('regras de Fome e Culpa são verificadas antes de consumir usos', () => {
@@ -140,4 +143,18 @@ test('Pacto não desconta rodadas após zero e Invólucro depende de nova entrad
   recordLongRest(sheet);
   updateLife(sheet, 0);
   assert.equal(sheet.death.painShellWindow, false);
+});
+
+test('Descanso de Invólucro libera a habilidade sem repor Liturgia', () => {
+  const sheet = newSheet();
+  sheet.resources.level = 6;
+  sheet.death.painShellUsed = true;
+  sheet.death.painShellWindow = true;
+  sheet.dogmas.dor = { known: true, spent: 1 };
+  sheet.rites = { heterodox: 1, transmit: true };
+  recordRest(sheet);
+  assert.equal(sheet.death.painShellUsed, false);
+  assert.equal(sheet.death.painShellWindow, false);
+  assert.equal(sheet.dogmas.dor.spent, 1);
+  assert.deepEqual(sheet.rites, { heterodox: 1, transmit: true });
 });

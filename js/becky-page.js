@@ -93,9 +93,9 @@ function setupCommander({ read, commit }) {
     }
     find('vigor-history').hidden = !(level >= 2);
     find('class-empty').hidden = level !== null;
-    const records = commanderReference.filter(([unlock]) => unlock <= level).map(([unlock, name, description]) => {
+    const records = commanderReference.filter(([unlock]) => unlock <= level).map(([unlock, id, description, name = id]) => {
       const card = el('details', null, 'command-card');
-      card.dataset.key = name;
+      card.dataset.key = id;
       const summary = el('summary', name);
       summary.append(el('span', ' · Nível ' + unlock, 'hint'));
       card.append(summary, el('p', description));
@@ -144,7 +144,7 @@ function setupCommandLog(read, commit) {
   const effect = find('command-effect');
   const basic = [['turn', 'Registrar novo turno'], ['rest', 'Registrar descanso'], ['long-rest', 'Registrar descanso longo'],
     ['summon', 'Invocar'], ['dismiss', 'Recolher'], ['destroy', 'Registrar destruição'], ['recover', 'Recuperar entidade · 3 pontos']];
-  const advanced = [[7, 'sacrifice', 'Sacrifício da Capitã'], [8, 'focus', 'Focar entidade'], [9, 'favorite', 'Invocação Favorita']];
+  const advanced = [[7, 'sacrifice', 'Sacrifício da capitã'], [8, 'focus', 'Focar entidade'], [9, 'favorite', 'Invocação favorita']];
   const needsEntity = new Set(['summon', 'dismiss', 'destroy', 'recover', ...advanced.map(([, key]) => key)]);
   const statusLabels = { active: 'Invocada', destroyed: 'Destruída' };
   entity.append(...seaEntities.map(name => new Option(name, name)));
@@ -201,7 +201,7 @@ function setupCommandLog(read, commit) {
       picker.replaceChildren(...basic.map(([id, name]) => new Option(name, id)),
         ...advanced.filter(([unlock]) => level >= unlock).map(([, id, name]) => new Option(name, id)),
         ...commanderReference.filter(([unlock, name]) => level >= unlock && Object.hasOwn(commanderActions, name))
-          .map(([, name]) => new Option(name, name)));
+          .map(([, id, , name = id]) => new Option(name, id)));
       fields();
     }
     const state = commanderState(sheet);

@@ -1,4 +1,4 @@
-import { canUseDogma, categories, dogmaEffectAt, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, recordHeterodoxUse, recordLongRest, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
+import { canUseDogma, categories, dogmaEffectAt, dogmas, inventoryState, maximumUses, progression, progressionAt, recordDogmaUse, recordHeterodoxUse, recordLongRest, recordRest, remaining, setDogmaKnown, updateLife } from './eblis-rules.js';
 import { button, display, el, find, inputField, numberOf, option, replaceContents, showMessage } from './eblis-dom.js';
 
 export function setupLiturgy(read, commit) {
@@ -20,9 +20,17 @@ export function setupLiturgy(read, commit) {
     choices.set(id, checkbox);
   }
 
+  const rest = find('rest-pain-shell');
+  rest.addEventListener('click', () => {
+    if (read().resources.level >= 6 && commit(recordRest) !== false) {
+      showMessage('liturgy-feedback', 'Descanso registrado. Invólucro da Dor disponível em uma nova entrada em Morrendo.');
+    }
+  });
+
   find('long-rest').addEventListener('click', () => {
-    commit(recordLongRest);
-    showMessage('liturgy-feedback', 'Descanso registrado. Os saldos com recarga de descanso foram repostos. Usos de runas, magias e Flagelo ficaram como estavam.');
+    if (commit(recordLongRest) !== false) {
+      showMessage('liturgy-feedback', 'Descanso longo registrado. Usos de runas, magias e Flagelo ficaram como estavam.');
+    }
   });
 
   function dogmaView(sheet, id, rule) {
@@ -30,14 +38,15 @@ export function setupLiturgy(read, commit) {
     const detail = el('details', null, 'dogma');
     detail.dataset.key = id;
     if (entry.active && !ledger.querySelector('[data-key="' + id + '"]')) detail.open = true;
-    const summary = el('summary', rule.name);
+    const summary = el('summary', rule.title);
     const maximum = maximumUses(sheet, id);
     const balance = remaining(sheet, id);
     if (maximum !== null) summary.append(el('span', display(balance) + ' / ' + maximum, 'balance'));
     detail.append(summary);
-    detail.append(el('p', 'Pré-requisito: nível ' + rule.level + '.'),
-      el('p', rule.rule), el('p', dogmaEffectAt(id, sheet.resources.level)),
-      el('p', rule.duration ?? 'Duração ou ação não especificada.', 'note'));
+    const source = el('div');
+    source.append(el('strong', 'Regra oficial · Classes Torres'), ...rule.officialText.map(line => el('p', line)));
+    detail.append(source);
+    if (id === 'dor') detail.append(el('p', 'Bônus neste nível · ' + dogmaEffectAt(id, sheet.resources.level), 'note'));
 
     if (entry.description) {
       const source = el('details');
@@ -151,14 +160,16 @@ export function setupLiturgy(read, commit) {
       select.append(option('', 'Selecione'), ...eligible.map(([id, rule]) => option(id, rule.name)));
       const used = sheet.rites.heterodox ?? 0;
       const limit = level >= 9 ? 2 : 1;
-      const reference = el('p', null, 'note');
+      const reference = el('div', null, 'note');
       reference.hidden = true;
       select.addEventListener('change', () => {
         const rule = dogmas[select.value];
         reference.hidden = !rule;
-        reference.textContent = rule
-          ? 'Nível ' + rule.level + '. ' + rule.rule + ' ' + dogmaEffectAt(select.value, level) + (rule.duration ? ' ' + rule.duration : '')
-          : '';
+        reference.replaceChildren(...(rule ? [
+          el('strong', 'Regra oficial · Classes Torres'),
+          ...rule.officialText.map(line => el('p', line)),
+          ...(select.value === 'dor' ? [el('p', 'Bônus neste nível · ' + dogmaEffectAt(select.value, level))] : []),
+        ] : []));
       });
       const action = button('Registrar Heterodoxo (+1 Corrupção)', () => {
         const id = select.value;
@@ -202,6 +213,7 @@ export function setupLiturgy(read, commit) {
   }
 
   return (sheet) => {
+    rest.hidden = !(sheet.resources.level >= 6);
     const { level } = sheet.resources;
     const chosen = Object.entries(dogmas).filter(([id]) => sheet.dogmas[id]?.known);
     const limit = progressionAt(level).dogmas;
@@ -217,8 +229,7 @@ export function setupLiturgy(read, commit) {
     classRites(sheet);
 
     const learned = progression.filter(row => row.level <= level)
-      .flatMap(row => row.abilities.filter(([name]) => name !== 'Liturgia' &&
-        !(name === 'Pacto da Morte' && sheet.resources.life === 0)).map(([name, detail]) => {
+      .flatMap(row => row.abilities.map(([name, detail]) => {
         const line = el('div', null, 'ability-line');
         line.append(el('strong', name + ' · Nv ' + row.level), el('span', detail));
         return line;

@@ -42,7 +42,7 @@ test('documento preserva saldo manual e projeta apenas habilidades liberadas', (
   const view = projectWatchSheet({ id: 'becky' }, clean);
   assert.equal(new Map(view.resources).get('Pontos de Comando'), '10 / 4');
   assert.equal(view.skills.length, 24);
-  assert.ok(view.classAbilities.some(ability => ability.name === 'Bênção do Mar'));
+  assert.ok(view.classAbilities.some(ability => ability.name === 'Benção do mar'));
   assert.ok(view.classAbilities.every(ability => ability.fields[0][1] <= 2));
   assert.throws(() => normalizeBecky({ ...clean, nyaraVersion: 1 }), /incompatível/);
 });
@@ -84,4 +84,25 @@ test('entidades, condições, custo e recuperação do Comandante', () => {
   assert.throws(() => use('focus', { entity: 'Argos' }), /turno/);
   const view = projectWatchSheet({ id: 'becky' }, normalizeBecky(sheet));
   assert.equal(new Map(view.resources).get('Argos'), 'Invocada');
+});
+
+test('referência oficial do Comandante preserva requisitos, custos e efeitos de controle', () => {
+  const sheet = newBecky();
+  sheet.resources.level = 7;
+  const view = projectWatchSheet({ id: 'becky' }, sheet);
+  const reference = Object.fromEntries(view.classAbilities.map(({ name, description }) => [name, description]));
+  assert.match(reference['Argos · Espelho d’água'], /6m de diâmetro por 9m de altura/);
+  assert.match(reference['Argos · Espelho d’água'], /deslocamento será nulo/);
+  assert.match(reference['Argos · Espelho d’água'], /falhar em 3 testes de tenacidade/);
+  assert.match(reference.Derrubar, /gastando sua ação de movimento para ficar de pé/);
+  assert.match(reference.Derrubar, /1 dado de vantagem/);
+  assert.match(reference['Cerberus · Água doce'], /Em caso de falha, os pontos de comando não são consumidos/);
+  assert.match(reference['Invocação potente II'], /Adicione seu BP +a cura de cerberus e ao dano de fenrir/);
+  sheet.command.balance = 10;
+  recordCommander(sheet, 'summon', { entity: 'Fenrir', confirmed: true });
+  const attack = recordCommander(sheet, 'Fenrir · Atacar', { order: true, confirmed: true }, () => 0.5);
+  assert.match(attack, /Rolagem base: 8 de dano cortante/);
+  assert.match(attack, /Invocação Potente II \(BP\): 12/);
+  assert.match(attack, /Confirme com a mestra como combinar CAR e BP/);
+  assert.equal(sheet.command.balance, 9);
 });

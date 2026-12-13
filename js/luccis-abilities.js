@@ -1,43 +1,81 @@
 import { rollDice } from './lexoh-rules.js';
 import { elements, luccisStats, rollLuccisSkill } from './luccis-rules.js';
 
+// Classes Torres · aba Escolhido, parágrafos dos níveis 1 a 12.
 export const chosenAbilities = [
-  { id: 'detect', level: 1, name: 'Detectar Alma', description: 'Use uma ação para identificar o tipo da alma de um alvo. Registre o que a mestra revelar.' },
-  { id: 'absorb', level: 1, name: 'Absorver', description: 'Dobrador Anímico I. Ao sofrer um ataque físico ou mágico, gaste 1 Dado de Alma para rolar redução do elemento recebido até o fim da cena. Esta manobra não gasta reação.' },
-  { id: 'deflect', level: 1, name: 'Defletir', description: 'Dobrador Anímico I. Após acertar um ataque físico, gaste 1 Dado de Alma como ação bônus imediata para adicionar dano de um elemento aleatório.' },
-  { id: 'magic', level: 1, name: 'Resistência Mágica', description: 'Permite Bloqueio contra magia, mantendo o teste de resistência da magia. Use Declarar reação antes da rolagem de ataque.' },
-  { id: 'understand', level: 2, name: 'Compreender', description: 'Dobrador Anímico II. Após acertar um ataque físico, gaste 1 Dado de Alma como ação bônus imediata para descobrir fraquezas e resistências elementais.' },
-  { id: 'armor', level: 2, name: 'Armadura Etérea', description: 'Ao terminar um descanso, escolha até BP tipos de dano para resistir. A magnitude e a duração ficam a cargo da mestra.' },
-  { id: 'repeat', level: 3, name: 'Repetir', description: 'Dobrador Anímico III. Após acertar um ataque físico, use ação bônus imediata e 1 Dado de Alma para causar dano adicional do elemento registrado por Absorver. Use uma única manobra na ação bônus.' },
-  { id: 'victory', level: 3, name: 'Vencer ou Vencer', description: 'Ao chegar a 0 PV, teste Tenacidade com VIG. Com 15 ou mais, retorne a 1 PV. Uma vez por descanso longo. A segunda tentativa exige a sequela definida pela mestra.' },
-  { id: 'increase1', level: 4, name: 'Aumento de Atributo I', description: 'Distribua 2 pontos pelos atributos com os campos de ajuste.' },
-  { id: 'parry', level: 4, name: 'Aparar', description: 'Ao Bloquear, gaste 1 Dado de Alma para acrescentar FOR à redução. Sem ação, uma vez por turno.' },
-  { id: 'heavy', level: 5, name: 'Combate Maciço', description: 'Vantagem apenas em ataques de Luta com FOR usando arma pesada. Confirme a condição no diálogo de rolagem.' },
-  { id: 'power', level: 5, name: 'Potência', description: 'Ao correr pelo menos 3 m até um novo alvo, acrescente um dado da arma no primeiro ataque do turno.' },
-  { id: 'bleed', level: 5, name: 'Sangrar', description: 'Após acertar um ataque físico, gaste 1 Dado de Alma. O alvo testa Tenacidade contra 8 + BP + FOR. A mestra aplica o efeito.' },
-  { id: 'extra', level: 5, name: 'Ataque Adicional', description: 'Faça dois ataques na mesma ação padrão durante cena de combate.' },
-  { id: 'fortitude', level: 6, name: 'Fortitude', description: 'A partir deste nível, some aos PV máximos o BP do respectivo avanço, além de 6 + VIG.' },
-  { id: 'transcend', level: 7, name: 'Transcender', description: 'Ação bônus, 3 Dados de Alma para ativar e 1 para manter a cada turno. +2 em testes de FOR, +1d12 do tipo da arma em ataques físicos e +1d4 em Defletir ou Repetir.' },
-  { id: 'bond', level: 8, name: 'Traçar Destino', description: 'Gaste 1 Dado de Alma para vincular um aliado voluntário cuja alma já detectou. Apenas um vínculo pode permanecer ativo. O aliado recebe Absorver quando ativa.' },
-  { id: 'sever', level: 9, name: 'Amputar', description: 'Após acerto crítico, gaste 2 Dados de Alma como ação bônus imediata. O alvo testa Luta com FOR contra 8 + BP + FOR. A mestra determina o membro e o efeito.' },
-  { id: 'transmute', level: 9, name: 'Transmutar', description: 'Após acertar um ataque, gaste 3 Dados de Alma como ação bônus imediata. O alvo testa Poder com CAR contra 8 + BP + FOR. Se falhar, ataques ao ponto fraco ignoram resistência com −1d8 no acerto, ou no teste de resistência à Corrupção para magias.' },
-  { id: 'increase3', level: 12, name: 'Aumento de Atributo III', description: 'Distribua 2 pontos pelos atributos com os campos de ajuste.' },
+  { id: "detect", level: 1, name: "Detectar alma",
+    description: "Como uma ação, você consegue sentir as energias que envolvem a essência de um alvo, detectando assim o seu tipo de alma." },
+  { id: "absorb", level: 1, name: "Absorver I",
+    description: "Ao sofrer ataque de um alvo, absorve a energia elemental deste mesmo ataque, assim, ganhando resistência de 1d6 pontos de dano a ele (incluindo ataques mágicos e físicos) até o fim da cena. Esta habilidade consome um dado de alma e não consome sua reação." },
+  { id: "deflect", level: 1, name: "Defletir I",
+    description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar esta habilidade como uma ação bônus imediata. Adicione 1d6 pontos de dano de um elemento aleatório (rode 1d12 para isto) ao dano de seu ataque físico. Esta habilidade consome um dado de alma." },
+  { id: "magic", level: 1, name: "Resistência mágica",
+    description: "Você pode gastar sua reação “bloquear” para resistir a ataques mágicos, você ainda pode realizar o teste de resistência da magia normalmente." },
+  { id: "understand", level: 2, name: "Compreender",
+    description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar esta habilidade como uma ação bônus imediata. Determine as fraquezas e resistências elementais de um alvo. Gaste um dado de alma para usar está habilidade." },
+  { id: "armor", level: 2, name: "Armadura etérea",
+    description: "Ao final de um descanso, você pode selecionar um número de resistências a dano equivalentes ao seu bônus de proficiência, dos elementos contidos abaixo:" + '\n' + elements.join(', ') },
+  { id: "repeat", level: 3, name: "Repetir I",
+    description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar como uma ação bônus imediata uma das duas manobras abaixo:\nVocê pode adicionar 1d12 pontos de dano do elemento registrado pela habilidade “absorver” ao dano de seu ataque físico. Esta habilidade consome um dado de alma." },
+  { id: "victory", level: 3, name: "Vencer ou vencer",
+    description: "Ao chegar a 0 pontos de vida, realize um teste de Tenacidade com VIG, caso o dado seja igual ou maior que 15, o seu personagem nega a condição morrendo e retorna com 1 ponto de vida. Esta habilidade só pode ser utilizada 1 vez a cada descanso longo. Você pode forçar ela uma segunda vez, porém, sofrerá alguma sequela." },
+  { id: "increase1", level: 4, name: "Aumento de atributo I",
+    description: "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar." },
+  { id: "parry", level: 4, name: "Aparar",
+    description: "Gaste um dado de alma para adicionar o seu bônus de FOR ao valor do seu bloqueio, esta habilidade não necessita de ação. Esta habilidade só pode ser utilizada uma vez a cada turno." },
+  { id: "heavy", level: 5, name: "Combate maciço",
+    description: "Possui vantagens em testes de ataques de luta com FOR que utilizem armas pesadas." },
+  { id: "power", level: 5, name: "Potência",
+    description: "Ao se deslocar (correr) pelo menos 3 metros em direção a um novo alvo durante um combate, adicione 1 dado a mais no dano da sua arma em seu primeiro ataque neste turno." },
+  { id: "bleed", level: 5, name: "Sangrar",
+    description: "Ao acertar um ataque físico, use esta habilidade, o alvo deverá realizar um teste de tenacidade, com DT = 8 + BP + FOR para resistir ao efeito de “sangramento”. Esta habilidade consome 1 dado de alma." },
+  { id: "extra", level: 5, name: "Ataque adicional",
+    description: "Você pode realizar dois ataques em uma mesma ação padrão durante uma cena de combate." },
+  { id: "fortitude", level: 6, name: "Fortitude",
+    description: "A partir do nível 6, toda vez que ganhar um novo nível nesta classe, você adiciona ao seus pontos de vida máximos, o bônus de proficiência correspondente àquele nível." },
+  { id: "transcend", level: 7, name: "Transcender",
+    description: "Como uma ação bônus, você é capaz de ter contato com o deus que está interligado a você, ganhando assim uma fração mínima de seu poder. Ao transcender, entra em sua forma de combate, adicionando + 2 em testes que usam o atributo FOR e 1d12 do mesmo tipo do dano da sua arma aos seus ataques físicos, além de aumentar o dano das suas manobras “defletir” e “repetir” em 1d4. Esta habilidade consome 3 dados de alma para ser ativada e consome 1 dado adicional para cada turno ativa." },
+  { id: "bond", level: 8, name: "Traçar destino",
+    description: "Escolha um aliado voluntário, o qual já tenha detectado a alma, para estabelecer um “vínculo anímico”. O aliado vinculado recebe os benefícios da manobra anímica “absorver”, caso ative ela em combate. Esta habilidade consome um dado de alma. Não é possível ter mais de um vínculo anímico simultaneamente." },
+  { id: "sever", level: 9, name: "Amputar",
+    description: "Como uma ação bônus, imediatamente após acertar um ataque crítico, você pode utilizar esta habilidade. O alvo do ataque realiza um teste de luta com FOR, onde a DT = 8 + BP + FOR. Em caso de falha, você arranca um membro do corpo dele. Esta habilidade consome 2 dados de alma" },
+  { id: "transmute", level: 9, name: "Transmutar",
+    description: "Como uma ação bônus, imediatamente após acertar um ataque, você pode utilizar esta habilidade. Force o alvo do ataque a realizar um teste de Poder com CAR para resistir a DT = 8+BP+FOR, em caso de falha, você pode manipular a sua alma, adicionando um ponto fraco a ele. ataques desferidos contra o ponto fraco ignoram resistência a dano, entretanto, para acertar este ponto, todos sofrem uma penalidade de -1d8 no acerto (para conjurações mágicas, os conjuradores recebem essa penalidade no teste de resistência à corrupção). Esta habilidade consome 3 dados de alma." },
+  { id: "increase3", level: 12, name: "Aumento de atributo III",
+    description: "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar." },
 ];
 
-const progress = level => level >= 5 ? 3 : level >= 3 ? 2 : 1;
+const doublingGroups = { absorb: 'I', deflect: 'I', understand: 'II', repeat: 'III', bleed: 'IV',
+  transcend: 'V', sever: 'VI', transmute: 'VI' };
+const rankAtFive = { absorb: 'IV', deflect: 'IV', repeat: 'IV' };
+const upgradedChosen = {
+  absorb: {
+    3: { description: chosenAbilities.find(ability => ability.id === 'absorb').description + '\n' + "(Nível 3) Escolha um dos elementos absorvidos para registrar, podendo utilizá-lo em combates posteriores." },
+    5: { level: 5, name: 'Absorver II', description: "Ao sofrer ataque de um alvo, absorve a energia elemental deste mesmo ataque, assim, ganhando resistência de 1d8 pontos de dano a ele (incluindo ataques mágicos e físicos) até o fim da cena. Esta habilidade consome um dado de alma e não consome sua reação.\n(Nível 3) Escolha um dos elementos absorvidos para registrar, podendo utilizá-lo em combates posteriores." },
+  },
+  deflect: {
+    3: { level: 3, name: 'Defletir II', description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar como uma ação bônus imediata uma das duas manobras abaixo:\nVocê pode adicionar 1d12 pontos de dano de um elemento aleatório (rode 1d12 para isto) ao dano de seu ataque físico. Esta habilidade consome um dado de alma." },
+    5: { level: 5, name: 'Defletir III', description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar como uma ação bônus imediata uma das duas manobras abaixo:\nVocê pode adicionar 4d4 pontos de dano de um elemento aleatório (rode 1d12 para isto) ao dano de seu ataque físico. Esta habilidade consome um dado de alma." },
+  },
+  repeat: {
+    5: { level: 5, name: 'Repetir II', description: "Ao infligir (acertar) um ataque físico em um adversário, você poderá utilizar como uma ação bônus imediata uma das duas manobras abaixo:\nVocê pode adicionar 4d4 pontos de dano do elemento registrado pela habilidade “absorver” ao dano de seu ataque físico. Esta habilidade consome um dado de alma." },
+  },
+};
+
 const count = dice => dice.reduce((sum, value) => sum + value, 0);
 const diceLabel = dice => dice.join(' + ');
 const label = (element, amount) => element + ' · ' + amount;
 const action = (confirm, cost = 0, extra = {}) => ({ confirm, cost, ...extra });
 const hit = 'Acertei um ataque físico e confirmo o uso desta manobra.';
+const immediateHit = 'Acertei um ataque físico e usei a ação bônus imediata para esta manobra.';
 const restConditions = 'Descansei ao menos 8 horas em segurança, com alimentação e conforto.';
 export const chosenActions = {
   detect: action('Usei uma ação para detectar a alma.', 0, { target: true, note: 'Tipo de alma revelado' }),
   absorb: action('Sofri um ataque físico ou mágico deste elemento.', 1, { element: true }),
-  deflect: action(hit, 1),
-  understand: action(hit, 1, { target: true, note: 'Fraquezas e resistências reveladas' }),
+  deflect: action(immediateHit, 1),
+  understand: action(immediateHit, 1, { target: true, note: 'Fraquezas e resistências reveladas' }),
   armor: action('Concluí um descanso.', 0, { armor: true }),
-  repeat: action(hit, 1),
+  repeat: action(immediateHit, 1),
   victory: action('Cheguei a 0 PV e a mestra confirmou a tentativa.', 0, { victory: true }),
   parry: action('Estou usando Bloqueio neste turno.', 1),
   power: action('Corri ao menos 3 m até um novo alvo. Este é meu primeiro ataque no turno.', 0, { weapon: true }),
@@ -53,19 +91,12 @@ export const chosenActions = {
 };
 
 export function availableChosenActions(level) {
-  const abilities = chosenAbilities.filter(ability => ability.level <= level);
-  return abilities.map(ability => {
-    const rank = progress(level);
-    const ranks = ['I', 'II', 'III'];
-    if (ability.id === 'absorb') return { ...ability, name: 'Absorver ' + (rank === 3 ? 'II' : 'I'),
-      description: ability.description + (rank === 3 ? ' A redução é 1d8.' : ' A redução é 1d6.') +
-        (level >= 3 ? ' Você pode registrar um único elemento para Repetir.' : '') };
-    if (ability.id === 'deflect' || ability.id === 'repeat') {
-      const grade = ability.id === 'repeat' ? rank - 2 : rank - 1;
-      return { ...ability, name: ability.name + ' ' + ranks[grade],
-        description: ability.description + ' Dano adicional: ' + ['1d6', '1d12', '4d4'][rank - 1] + '.' };
-    }
-    return ability;
+  return chosenAbilities.filter(ability => ability.level <= level).map(ability => {
+    const variants = upgradedChosen[ability.id];
+    const version = level >= 5 ? variants?.[5] : level >= 3 ? variants?.[3] : null;
+    const group = (level >= 5 && rankAtFive[ability.id]) ||
+      (level >= 3 && ability.id === 'deflect' && 'III') || doublingGroups[ability.id];
+    return group ? { ...ability, ...version, group: 'Dobrador anímico ' + group } : ability;
   });
 }
 

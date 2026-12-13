@@ -49,9 +49,9 @@ function setupPrometida({ read, commit, skillControls }) {
     return item;
   }
 
-  const maximum = field('Bruma máxima · ajuste', value => attempt(sheet => { sheet.mist.maximum = value; }), 0);
+  const maximum = field('Máximo de Dados de Névoa · ajuste', value => attempt(sheet => { sheet.mist.maximum = value; }), 0);
   const sentinels = field('Sentinelas ativas · manual', value => attempt(sheet => { sheet.mist.sentinels = value; }), 0);
-  const turn = field('Bruma gasta no turno', value => attempt(sheet => { sheet.mist.spentTurn = value ?? 0; }), 0);
+  const turn = field('Dados de Névoa gastos no turno', value => attempt(sheet => { sheet.mist.spentTurn = value ?? 0; }), 0);
   const dodge = makeSelect('Regra de Esquiva', [['class', 'Prometida · 12 + Reflexos'], ['general', 'Geral · Defesa + BP']]);
   dodge.input.addEventListener('change', () => attempt(sheet => { sheet.dodgeMode = dodge.input.value; }));
   const dice = makeSelect('Dano de Ataque Oportuno · ajuste', [['', 'Progressão da classe'], ...diceModes.map(value => [value, value])]);
@@ -71,24 +71,27 @@ function setupPrometida({ read, commit, skillControls }) {
     settings.append(counter.label);
   }
 
+  function setBalance(value) {
+    attempt(sheet => {
+      if (value !== null && (!Number.isSafeInteger(value) || value < 0)) {
+        throw new Error('Saldo de Dados de Névoa inválido.');
+      }
+      const maximum = lexohStats(sheet).mistMax;
+      if (value !== null && maximum !== null && value > maximum && value > (sheet.mist.balance ?? -1)) {
+        throw new Error('O máximo de Dados de Névoa já foi atingido. Use o ajuste manual para exceções.');
+      }
+      sheet.mist.balance = value;
+    });
+  }
   balance.addEventListener('input', () => {
     const value = numberOf(balance);
-    if (balance.validity.valid && (balance.value === '' || value !== null)) {
-      attempt(sheet => { sheet.mist.balance = value; });
-    }
+    if (balance.validity.valid && (balance.value === '' || value !== null)) setBalance(value);
   });
   balance.addEventListener('blur', () => setValue(balance, read().mist.balance));
   for (const [id, delta] of [['mist-minus', -1], ['mist-plus', 1]]) {
     find(id).addEventListener('click', () => {
       if (read().mist.balance === null) return balance.focus();
-      attempt(sheet => {
-        const next = sheet.mist.balance + delta;
-        if (!Number.isSafeInteger(next) || next < 0) throw new Error('Saldo de Bruma inválido.');
-        if (delta > 0 && next > (lexohStats(sheet).mistMax ?? Infinity)) {
-          throw new Error('O máximo de Bruma já foi atingido. Use o ajuste manual para exceções.');
-        }
-        sheet.mist.balance = next;
-      });
+      setBalance(read().mist.balance + delta);
     });
   }
 
@@ -98,14 +101,18 @@ function setupPrometida({ read, commit, skillControls }) {
   });
   find('quick-opportunity').addEventListener('click', () => openAction(abilities.find(ability => ability.id === 'opportunity')));
   find('long-rest').addEventListener('click', () => openAction({ id: 'rest', name: 'Descanso longo',
-    description: 'Recupera toda a Bruma e os usos que recarregam em descanso longo.' }));
+    description: 'Recupera toda a Névoa e os usos que recarregam em descanso longo.' }));
 
   function openAction(ability) {
     activeAction = ability.id;
     originLevel = read().resources.level;
     activeFields = {};
     find('class-dialog-title').textContent = ability.name;
-    find('class-dialog-summary').textContent = ability.description;
+    const descriptions = ability.id === 'opportunity'
+      ? abilities.filter(record => ['opportunity', 'opportunity2', 'opportunity3'].includes(record.id) && record.level <= originLevel)
+        .map(record => record.description)
+      : [ability.description];
+    find('class-dialog-summary').textContent = descriptions.join('\n\n');
     classFields.replaceChildren();
     showMessage('class-action-result', '');
     find('class-action-apply').disabled = false;
@@ -121,7 +128,7 @@ function setupPrometida({ read, commit, skillControls }) {
       classFields.append(label);
     }
     if (ability.id === 'opportunity' || ability.id === 'trap') {
-      const amount = inputField(ability.id === 'trap' ? 'Dados para Machucar' : 'Dados de Bruma a gastar',
+      const amount = inputField(ability.id === 'trap' ? 'Dados para Machucar' : 'Dados de Névoa a gastar',
         { type: 'number', min: 1, value: 1 });
       amount.input.required = ability.id === 'opportunity';
       activeFields.amount = amount.input;
@@ -133,7 +140,7 @@ function setupPrometida({ read, commit, skillControls }) {
           const checkbox = el('input');
           checkbox.type = 'checkbox';
           checkbox.value = id;
-          const text = effect.name + (effect.cost ? ' · ' + effect.cost + ' de Bruma' : ' · 1 de Bruma por dado') +
+          const text = effect.name + (effect.cost ? ' · ' + effect.cost + ' Dados de Névoa' : ' · 1 Dado de Névoa por dado de dano') +
             '. ' + effect.materials;
           label.append(checkbox, el('span', text));
           group.append(label);
@@ -161,7 +168,7 @@ function setupPrometida({ read, commit, skillControls }) {
       activeFields.effect = effect.input;
       classFields.append(effect.label);
     }
-    if (action?.cost) classFields.append(el('p', 'Custo de ' + action.cost + ' de Bruma.', 'hint'));
+    if (action?.cost) classFields.append(el('p', 'Custo: ' + action.cost + (action.cost === 1 ? ' Dado de Névoa.' : ' Dados de Névoa.'), 'hint'));
     classDialog.showModal();
   }
 
@@ -177,7 +184,7 @@ function setupPrometida({ read, commit, skillControls }) {
       if (sheet.resources.level !== originLevel) throw new Error('O nível mudou. Abra novamente esta habilidade.');
       if (activeAction === 'rest') {
         longRest(sheet, request.confirmed);
-        return 'Dados de Bruma e usos de classe recuperados.';
+        return 'Dados de Névoa e usos de classe recuperados.';
       }
       return applyAbility(sheet, activeAction, request);
     }, message => showMessage('class-action-result', message));
@@ -298,7 +305,7 @@ function setupPrometida({ read, commit, skillControls }) {
       const action = actions[id];
       const limit = limitFor(stats, id);
       const spent = sheet.mist.uses[id] ?? 0;
-      let text = action?.cost ? action.cost + ' de Bruma' : '';
+      let text = action?.cost ? action.cost + (action.cost === 1 ? ' Dado de Névoa' : ' Dados de Névoa') : '';
       if (action?.limit) text += (text ? ' · ' : '') + Math.max(0, (limit ?? 0) - spent) + ' / ' + display(limit) + ' usos';
       if (id === 'opportunity') text = stats.opportunityDice + ' por dado · ' + sheet.mist.spentTurn + ' / ' + display(stats.bp) + ' usados neste turno';
       if (id === 'sentinel') text = display(sheet.mist.sentinels) + ' / ' + display(stats.bp) + ' sentinelas ativas';

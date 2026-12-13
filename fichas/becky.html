@@ -115,11 +115,13 @@
             <label hidden>Dano recebido pela entidade <input id="command-damage" type="number" min="1" inputmode="numeric"></label>
             <label hidden>Efeito da bênção <select id="command-effect"><option value="condition">Retirar condição</option><option value="corruption">Reduzir Corrupção</option></select></label>
           </div>
-          <label class="check-line" hidden><input id="command-ordered" type="checkbox"><span>Usei a ação para ordenar, ou uma ação adicional já registrada.</span></label>
+          <label class="check-line" hidden><input id="command-ordered" type="checkbox"><span>Usei a ação bônus para ordenar ou uma ação adicional já registrada.</span></label>
           <label class="check-line"><input id="command-confirm" type="checkbox" required><span id="command-confirm-label"></span></label>
           <button type="submit">Registrar ação</button>
         </form>
         <p id="command-action-result" role="status" class="hint" hidden></p>
+        <h3>Regras da classe</h3>
+        <p class="hint">Fonte: Classes Torres, aba Comandante.</p>
         <div id="class-abilities"></div>
         <details id="class-custom"><summary>Registros personalizados</summary>
         <div class="actions"><button type="button" data-add="ability">Adicionar habilidade</button><button type="button" data-add="resource">Adicionar recurso</button></div>

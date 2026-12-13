@@ -73,10 +73,13 @@ test('Eblis: o Observatório calcula o dado da Dor pelo nível e preserva o regi
     sheet.resources.level = level;
     const snapshot = structuredClone(sheet);
     const [pain] = project('eblis', sheet).classDogmas;
-    assert.match(pain.description, new RegExp('18 m recebem \\+1d' + die));
-    assert.match(pain.description, /1d4 de dano por rodada/);
-    assert.match(pain.description, /Descrição histórica fictícia/);
-    assert.equal(new Map(pain.fields).get('Usos'), '2 / 3');
+    assert.match(pain.description, /causando 1d4 de dano toda rodada/);
+    assert.match(pain.description, /1d8 a partir do nível 6/);
+    assert.doesNotMatch(pain.description, /Descrição histórica fictícia/);
+    const fields = new Map(pain.fields);
+    assert.equal(fields.get('Bônus neste nível'), 'Aliados a até 18 m recebem +1d' + die + ' em testes de perícia.');
+    assert.equal(fields.get('Descrição importada'), 'Descrição histórica fictícia');
+    assert.equal(fields.get('Usos'), '2 / 3');
     assert.deepEqual(sheet, snapshot);
   }
 });
@@ -113,6 +116,9 @@ test('Lexo’h: a projeção considera Celeridade e recalcula a partir do desloc
   document.attributes.FOR = 2;
   document.entries = [item('equipamento', 3, 3), item('embrulho', 1, 1)];
   const overloaded = project('lexoh', document);
+  assert.ok(overloaded.resources.some(([label]) => label === 'Dados de Névoa'));
+  assert.equal(overloaded.classAbilities.find(({ name }) => name === 'Celeridade')?.description,
+    'Aumenta o deslocamento padrão terrestre de 9m para 12m.');
   assert.equal(overloaded.speed, 6);
   assert.match(overloaded.condition, /sobrecarg/i);
   assert.match(inventorySummary(overloaded), /10 espaços ocupados.*capacidade normal 8.*\+2/);

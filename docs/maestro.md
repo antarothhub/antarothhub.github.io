@@ -15,6 +15,10 @@ O Maestro é o papel do agente principal do Codex no Antaroth Hub. O [AGENTS.md]
 
 4. Descreva o objetivo e as restrições. Para acionar o fluxo explicitamente, selecione a skill no Codex ou escreva `Use $antaroth-maestro para …`. Em pedidos naturais, o Codex usa o catálogo para selecionar o domínio conforme a tarefa.
 
+## Fidelidade às regras da mestra
+
+Consulte a versão vigente da fonte e preserve a redação original das descrições de habilidades, inclusive nomes, termos e condições de uso. Ajustes de formatação podem melhorar a leitura sem alterar o significado. Mantenha instruções da interface e resultados calculados separados. Quando uma passagem admitir mais de uma aplicação mecânica, documente a pendência para Alice e preserve os dados e os controles vigentes. [Skill antaroth-rules](../.agents/skills/antaroth-rules/SKILL.md)
+
 ## Escolher especialistas
 
 | Agente | Quando convocar | Evidência esperada |

@@ -118,4 +118,4 @@ A ficha funciona localmente no IndexedDB. A sincronização por senha depende do
 
 ## Usar a ficha de Lexo’h
 
-No hub, selecione Lexo’h na roda e abra a ficha. Informe o nível e os atributos para calcular os limites da Prometida. Na seção **Combate**, use Vida, Corrupção, Bruma e as rolagens. Abra **Habilidades** para conferir e usar os recursos disponíveis no nível atual. Consulte as [regras, cadastro e validação de Lexo’h](./docs/lexoh-regras.md).
+No hub, selecione Lexo’h na roda e abra a ficha. Informe o nível e os atributos para calcular os limites da Prometida. Na seção **Combate**, use Vida, Corrupção, Dados de Névoa e as rolagens. Abra **Habilidades** para conferir e usar os recursos disponíveis no nível atual. Consulte as [regras, cadastro e validação de Lexo’h](./docs/lexoh-regras.md).

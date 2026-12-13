@@ -4,7 +4,7 @@ O pedido de implementação confirma **Luccis como Escolhido no nível 2**. A fi
 
 As regras vêm da aba **Escolhido** de *Classes Torres*, versão de 02/12/2026, e de *Sistema Torres*, pp. 1–3 e 7–11. A Bíblia registra eventos da campanha e redações anteriores. [Classes Torres](https://docs.google.com/document/d/1z0NbGwoJEFbDRye3iHhjwif9gsszBdE_GVnydzgmqkk/edit?tab=t.g0cr6cvdykgy) · [Sistema Torres](https://drive.google.com/file/d/10bqCxLCyyZKlPU0bolb_5YdIYyx1K0UI/view) · [Bíblia de Antaroth](https://docs.google.com/document/d/1RkyzUjFYOnyt9sGnE17UEXdb8TUNY-c1CJjbe5zBmlo/edit?tab=t.0)
 
-O texto da aba Escolhido na edição de 12/12/2026 coincide com a leitura anterior. O saldo de Dados de Alma mantém a recuperação manual. [Fontes e comparação](fontes-regras.md)
+A ficha apresenta os parágrafos originais da aba Escolhido, relida diretamente no Drive na revisão de 12/12/2026 às 19h56 em Araguaína. O saldo de Dados de Alma mantém a recuperação manual. [Fontes e comparação](fontes-regras.md)
 
 ## Cálculos e progressão
 
@@ -28,11 +28,21 @@ O texto da aba Escolhido na edição de 12/12/2026 coincide com a leitura anteri
 | 13–14 | 6 | 12 | — |
 | 15 | 6 | 14 | — |
 
+## Fidelidade à aba Escolhido
+
+| Divergência anterior | Apresentação vigente |
+| --- | --- |
+| Detectar alma, Resistência mágica, Compreender, Armadura etérea e Vencer ou vencer reescreviam ou acrescentavam instruções ao texto da classe. | Os cartões usam a redação e os nomes publicados. As confirmações de uso, seleção, ajustes e resultados permanecem no diálogo. A lista de elementos de Armadura etérea acompanha o texto original. |
+| Absorver, Defletir e Repetir combinavam uma síntese com o dado calculado, e o grau superior aparecia com o nível do grau inicial. | Cada nível mostra o texto original do grau disponível. O texto inclui a regra de registro elemental no nível 3 e a condição de ação bônus de Dobrador anímico III. O nível indicado muda quando o grau é substituído. |
+| Aumentos de atributo, Aparar, Combate maciço, Potência, Sangrar, Ataque adicional, Fortitude, Transcender, Traçar destino, Amputar e Transmutar tinham resumos da ficha. | A redação original aparece na ficha, na projeção e no HTML exportado. A ficha preserva os efeitos externos para confirmação da mesa. |
+
+A fonte detalha Sangrar, Amputar e Transmutar dentro dos respectivos graus de Dobrador anímico, embora a tabela não liste todas as manobras pelo nome. O nível 12 mantém Aumento de atributo III como publicado. A fonte não apresenta Aumento de atributo II. As anotações informais após a lista de níveis não definem novas regras para a ficha.
+
 ## Automação e arbitragem
 
 - **Dados de Alma** acompanham saldo, máximo por nível e ajustes manuais. A recuperação permanece manual, inclusive após descanso. O descanso longo reinicia as tentativas de Vencer ou Vencer.
 - **Detectar Alma** e **Compreender** registram a descrição confirmada pela mestra. **Absorver** mostra a redução de dano em pontos e encerra esses registros ao fim da cena. A partir do nível 3, um elemento pode ficar registrado para **Repetir**. A combinação de reduções simultâneas depende da mestra.
-- **Defletir** sorteia um dos 12 elementos. A ficha usa a ordem da lista da Armadura Etérea para associar as faces do d12. A lista de resistências da armadura é limitada pelo BP. Magnitude, duração e combinação permanecem abertas.
+- **Defletir** sorteia um dos 12 elementos. A ficha usa a ordem da lista da Armadura Etérea para associar as faces do d12. A lista de resistências da armadura é limitada pelo BP. A redação diz “equivalentes” ao BP. A interface aceita seleção parcial para registrar resistências sem invalidar fichas existentes. A mestra ainda pode confirmar se a escolha final deve preencher todas as vagas e como aplicar magnitude, duração e combinação.
 - **Vencer ou Vencer** apresenta o dado escolhido e o total de Tenacidade com VIG. Cabe à mestra indicar qual resultado conta para o limiar e confirmar a sequela da segunda tentativa. O jogador aplica o retorno a 1 PV no diálogo.
 - **Aparar**, **Combate Maciço**, **Potência**, **Sangrar**, **Transcender**, **Traçar Destino**, **Amputar** e **Transmutar** recebem condições de uso, custos, dados, DTs e contadores conforme as seções da classe. A ação **Próximo turno** libera a reação, Aparar e Potência e permite manter Transcender mediante o custo do turno. Se Combate Maciço e sobrecarga coincidirem, o diálogo pede o modo de rolagem decidido pela mestra.
 - O jogador confirma ações narrativas e qual ataque aciona as manobras. A mestra decide a aplicação de Sangrar, o efeito de Amputar, a aplicação e duração do ponto fraco de Transmutar e as condições de término ou custo para o aliado em Traçar Destino. Ataque Adicional explica a sequência disponível, e os aumentos de atributo são distribuídos pelos campos editáveis.

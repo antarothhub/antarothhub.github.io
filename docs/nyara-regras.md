@@ -11,6 +11,8 @@ Até Alice confirmar a classe e apontar a versão autorizada de suas regras, ní
 - O deslocamento inicial do sistema é 9 m, conforme a p. 9. A capacidade normal do inventário é 6 + FOR, conforme a p. 11, com ajuste manual. A sobrecarga permite até dois espaços extras. Acima da capacidade normal, a ficha mostra a metade do deslocamento ajustado e orienta aplicar desvantagem nos testes manuais de FOR, AGI e VIG. A ficha preserva cargas importadas ou já registradas acima do máximo e permite reduzi-las.
 - Os estados visuais surgem quando a vida registrada chega a zero ou a Corrupção alcança o máximo informado. Habilidades automáticas, recarga por descanso, fórmulas de progressão e inventários excepcionais dependem da confirmação de classe.
 
+Na revisão de 13/12/2026, a ficha foi confrontada com as páginas 1–3, 7, 9 e 11 do [Sistema Torres](https://drive.google.com/file/d/10bqCxLCyyZKlPU0bolb_5YdIYyx1K0UI/view). As orientações sobre a sobrecarga vêm da decisão da mestra. Os registros de habilidades e recursos pertencem à jogadora. A classe segue sem confirmação, portanto não há um catálogo oficial de classe a transcrever ou novos valores a preencher.
+
 ## Dados e ativação da conta
 
 O identificador permanente é `nyara` e o documento usa `nyaraVersion: 1`. O IndexedDB, a revisão local, o histórico, a fila e as cópias de segurança usam a mesma infraestrutura do Eblis. O acesso vinculado usa um identificador próprio e chaves de armazenamento distintas. A ficha exportada em HTML funciona offline e mantém o histórico de suas edições em memória durante a sessão. Reexporte o HTML ou o JSON para guardar essas alterações.

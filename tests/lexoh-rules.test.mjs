@@ -20,8 +20,8 @@ test('progressão integral, atributos desconhecidos e histórico de VIG', () => 
   const expectedBP = [2,2,2,3,3,3,4,4,4,5,5,5,6,6,6];
   const expectedMist = [12,12,13,13,13,14,14,14,15,15,15,16,16,16,17];
   const unlocks = [
-    ['mist','opportunity','cunning','sneak'], ['smoke','speed'], ['sentinel'], ['stab','increase1'],
-    ['fog','extra'], ['trap'], ['half','faint'], ['increase2'], ['sea','usurp'], ['limbs'],
+    ['mist','opportunity','cunning','sneak'], ['smoke','speed'], ['sentinel','sneak2','opportunity2'], ['stab','increase1'],
+    ['fog','extra','opportunity3'], ['trap'], ['half','faint'], ['increase2'], ['sea','usurp'], ['limbs'],
     ['intangible'], ['increase3'], ['serene'], ['silence'], ['mistForm'],
   ];
   for (let level = 1; level <= 15; level += 1) {
@@ -202,4 +202,13 @@ test('legado identificado preserva textos, lacunas e valores fixos', () => {
   assert.deepEqual(normalizeLexoh(sheet), sheet);
   assert.throws(() => importLegacyLexoh({ nome: 'Nyara' }), /identificar/);
   assert.throws(() => normalizeLexoh({ ...sheet, mist: { balance: '3' } }), /inválidos/);
+});
+
+test('texto oficial da Prometida conserva graus, duração e efeitos da Emboscada', () => {
+  const byId = new Map(abilities.map(ability => [ability.id, ability]));
+  assert.equal(byId.get('mist').name, 'Dados de Névoa');
+  assert.deepEqual(['opportunity', 'opportunity2', 'opportunity3'].map(id => byId.get(id).level), [1, 3, 5]);
+  assert.match(byId.get('smoke').description, /contundente, perfurante ou cortante/);
+  assert.match(byId.get('stab').description, /Duração: Ação bônus/);
+  assert.match(byId.get('trap').description, /Machucar:[\s\S]+Cegar:/);
 });

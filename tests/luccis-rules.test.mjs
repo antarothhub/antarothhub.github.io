@@ -44,8 +44,28 @@ test('ficha vazia, progressão tabelada, Vida histórica e Fortitude', () => {
   data.overrides.lifeMax = 49;
   assert.equal(luccisStats(data).lifeMax, 49);
   assert.deepEqual(availableChosenActions(2).map(ability => ability.name),
-    ['Detectar Alma', 'Absorver I', 'Defletir I', 'Resistência Mágica', 'Compreender', 'Armadura Etérea']);
+    ['Detectar alma', 'Absorver I', 'Defletir I', 'Resistência mágica', 'Compreender', 'Armadura etérea']);
   assert.equal(availableChosenActions(15).at(-1).id, 'increase3');
+});
+
+test('Escolhido usa a redação oficial e mostra o nível do grau disponível', () => {
+  const ability = (level, id) => availableChosenActions(level).find(row => row.id === id);
+  assert.match(ability(1, 'detect').description, /sentir as energias que envolvem a essência/);
+  assert.match(ability(2, 'armor').description, /equivalentes ao seu bônus de proficiência/);
+  assert.match(ability(2, 'armor').description, /Sombrio, Venenoso.*Balístico/);
+  assert.doesNotMatch(ability(2, 'absorb').description, /Nível 3/);
+  assert.match(ability(3, 'absorb').description, /\(Nível 3\) Escolha um dos elementos absorvidos/);
+  assert.equal(ability(3, 'deflect').level, 3);
+  assert.equal(ability(3, 'deflect').group, 'Dobrador anímico III');
+  assert.equal(ability(4, 'repeat').name, 'Repetir I');
+  assert.match(ability(4, 'repeat').description, /uma das duas manobras[\s\S]*1d12 pontos/);
+  for (const [id, name, die] of [['deflect', 'Defletir III', '4d4'], ['repeat', 'Repetir II', '4d4'], ['absorb', 'Absorver II', '1d8']]) {
+    const displayed = ability(5, id);
+    assert.equal(displayed.name, name);
+    assert.equal(displayed.level, 5);
+    assert.ok(displayed.description.includes(die));
+  }
+  assert.match(ability(9, 'transmute').description, /penalidade de -1d8 no acerto/);
 });
 
 test('proficiências, reações, atributo efetivo e sobrecarga', () => {

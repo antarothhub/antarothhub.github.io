@@ -18,53 +18,149 @@ export const skills = [
 ];
 export const mandatorySkills = ['poder', 'misticismo', 'persuasao'];
 
+// Classes Torres, abas Mártir e Lista de dogmas, edição de 12/12/2026.
 export const progression = [
-  [2, 3, [['Liturgia', 'Escolha dogmas respeitando seu limite e pré-requisitos.'],
-    ['Resistir ao Profano I', 'Vantagem em testes de Poder para conjurar.']]],
-  [2, 4, [['Pacto da Morte', 'Permite agir a 0 PV. Cada falha de perícia desconta uma rodada. Retornar a 1 PV acrescenta 1 Corrupção.']]],
-  [2, 4, [['Transmitir a Palavra', 'Em interlúdio e com consentimento, ensine um dogma conhecido para um uso pelo alvo. O uso concedido expira na próxima transmissão. Uma vez por descanso longo, com +1 Corrupção.'],
-    ['Força de Vontade I', 'Some CAR ao dano de magias.'], ['Mais Runas I', 'A bolsa comporta duas runas além do inventário.']]],
-  [3, 5, [['Aumento de Atributo I', 'Distribua dois pontos de atributo.'], ['Rituais Poderosos I', '+2 à DT de resistência contra suas magias.']]],
-  [3, 5, [['Heterodoxo I', 'Use um dogma desconhecido que cumpra os pré-requisitos, uma vez por descanso longo, com +1 Corrupção.'],
-    ['Resistir ao Profano II', 'Reduza em 1 a Corrupção causada ao conjurar.'], ['Mais Runas II', 'A bolsa passa a comportar quatro runas.']]],
-  [3, 6, [['Consumir Arcano I', 'Uma magia em mãos pode ser consumida. Ela deixa de ocupar espaço e ganha um uso máximo.'],
-    ['Invólucro da Dor', 'Ao entrar em Morrendo em combate, recupere dois usos de uma runa consumida. Uma vez por descanso.']]],
-  [4, 6, [['Força de Vontade II', 'Pode usar o bônus de Poder no dano de magias em lugar de CAR.']]],
-  [4, 7, [['Aumento de Atributo II', 'Distribua dois pontos de atributo.'], ['Consumir Arcano II', 'Pode consumir uma segunda magia.']]],
-  [4, 7, [['Heterodoxo II', 'A capacidade passa a dois usos por descanso longo.'],
-    ['Rituais Poderosos II', 'A classe menciona +2 à DT para resistir a magias. Aplique conforme a decisão da mestra.']]],
+  [2, 3, [
+    ['Liturgia', "Esta habilidade te permite utilizar a dor do pacto forçado como aprimoramento, escolha 3 dogmas, da sua lista de dogmas os quais você atenda os pré-requisitos. Para utilizar a habilidade de um dogma, é necessário cumprir suas regras. O número de dogmas aumenta conforme o nível de mártir, apresentado na tabela de progressão de nível."],
+    ['Resistir ao Profano I', "Você possui vantagem em testes de poder para conjurar magias."],
+  ]],
+  [2, 4, [
+    ['Pacto da Morte', "Ao chegar a 0 pontos de vida, o seu personagem ainda consegue tomar ações. Mesmo à beira da morte, o desejo e a fome são mais fortes e te mantém de pé. Cada falha em um teste de perícia nesse estado, promove 1 rodada a menos para ser salvo, as rodadas de morte ainda são contadas, mesmo com esta habilidade. Ao retornar para 1 ponto de vida, aumente em 1 a sua corrupção atual."],
+  ]],
+  [2, 4, [
+    ['Transmitir a Palavra', "Uma vez durante uma cena de interlúdio a cada descanso longo, caso o alvo permita esta ação, o usuário pode doutriná-lo, ensinando um de seus dogmas. Deste modo, o ser afetado poderá realizar a vontade da entidade em seu lugar, por uma única vez, até que se utilize esta habilidade novamente. Aumente em 1 ponto a sua corrupção."],
+    ['Força de Vontade I', "Adicione o Bônus de CAR a rolagens de dano com magias."],
+    ['Mais Runas I', "Você ganha uma bolsa de runas que te permite carregar 2 runas dentro dela a mais do que o seu inventário normal."],
+  ]],
+  [3, 5, [
+    ['Aumento de Atributo I', "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+    ['Rituais Poderosos I', "Aumente em +2 a sua DT para resistirem às suas magias."],
+  ]],
+  [3, 5, [
+    ['Heterodoxo I', "Você se interessa por doutrinas fora da sua liturgia, mas sem abandonar a fé original. Esta habilidade te permite utilizar uma vez a cada descanso longo, um dogma o qual ainda não possua em sua lista de dogmas, contanto que cumpra seus pré-requisitos. Ao fazer isso, aumente em 1 seus pontos de corrupção."],
+    ['Resistir ao Profano II', "Você possui resistência de 1 ponto a corrupção infligida por conjurar magias."],
+    ['Mais Runas II', "A sua bolsa de runas aumenta de tamanho, o que te permite carregar 4 runas dentro dela a mais do que o seu inventário normal."],
+  ]],
+  [3, 6, [
+    ['Consumir Arcano I', "Você pode escolher uma magia, a qual possua em mãos para consumi-la, tornando-a parte de seu corpo, dessa forma, ela não ocupará espaços do seu inventário, e aumentará seu número de usos em 1, permanentemente."],
+    ['Invólucro da Dor', "Ao entrar em “morrendo” durante um combate, recupere 2 usos de qualquer runa que tenha consumido. Esta habilidade só pode ser utilizada uma vez a cada descanso."],
+  ]],
+  [4, 6, [
+    ['Força de Vontade II', "Agora, ao invés de adicionar seu bônus de CAR ao seu dano, você pode adicionar o seu Bônus de Poder ao valor destas rolagens."],
+  ]],
+  [4, 7, [
+    ['Aumento de Atributo II', "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+    ['Consumir Arcano II', "Você pode escolher uma segunda magia, a qual possua em mãos para consumi-la, tornando-a parte de seu corpo, dessa forma, ela não ocupará espaços do seu inventário, e aumentará seu número de usos em 1, permanentemente."],
+  ]],
+  [4, 7, [
+    ['Heterodoxo II', "Você se interessa por doutrinas fora da sua liturgia, mas sem abandonar a fé original. Esta habilidade agora te permite utilizar duas vezes a cada descanso longo, um dogma o qual ainda não possua em sua lista de dogmas, contanto que cumpra seus pré-requisitos. Ao fazer isso, aumente em 1 seus pontos de corrupção."],
+    ['Rituais Poderosos II', "Aumente em +2 a sua DT para resistir a magias."],
+  ]],
   [5, 8, []],
-  [5, 8, [['Consumir Arcano III', 'Pode consumir uma terceira magia.']]],
-  [5, 9, [['Aumento de Atributo III', 'Distribua dois pontos de atributo.']]],
+  [5, 8, [
+    ['Consumir Arcano III', "Você pode escolher uma terceira magia, a qual possua em mãos para consumi-la, tornando-a parte de seu corpo, dessa forma, ela não ocupará espaços do seu inventário, e aumentará seu número de usos em 1, permanentemente."],
+  ]],
+  [5, 9, [
+    ['Aumento de Atributo III', "Aumente em 2 pontos os seus atributos, distribuindo da forma que desejar."],
+  ]],
   [6, 9, []],
   [6, 10, []],
-  [6, 12, [['Contato Extraplanar', 'Permite conjurar a entidade do pacto.']]],
+  [6, 12, [
+    ['Contato Extraplanar', "A sua entidade está satisfeita com seu esforço, a conexão foi feita, e você receberá sua recompensa. Te permite conjurar a entidade que te consome."],
+  ]],
 ].map(([bp, dogmas, abilities], index) => ({ level: index + 1, bp, dogmas, abilities }));
 
 export const dogmas = Object.fromEntries([
-  ['sangue', 'Sangue', 1, 'bp', 'Consuma algumas gotas de sangue.', '+1d8 sombrio aos ataques físicos ou mágicos de um aliado a até 9 m.', 'Ação para consumir. Efeito até o fim da cena.', true],
-  ['dor', 'Dor', 1, 'car', 'Sofra 1d4 de dano por rodada enquanto o dogma estiver ativo.',
-    level => 'Aliados a até 18 m recebem +1d' + (level >= 6 ? 8 : level >= 4 ? 6 : 4) + ' em testes de perícia.',
-    'Ação para ativar, ação bônus para manter.', true],
-  ['fome', 'Fome', 1, 'bp', 'Na ficção, o Mártir deve ficar mais de 12 horas sem comer ou cumprir a purgação ritual até sentir fome. Até comer, há desvantagem em FOR, AGI e VIG e a Esquiva fica indisponível.', 'Distribua 6d6 de cura entre outros alvos a até 9 m de você. A cura não se aplica ao próprio Mártir.', 'Ação completa para purgação, ação bônus para curar. A condição termina ao comer.', false],
-  ['sermao', 'Sermão', 1, 'long', 'Pregue a palavra de Vol-Kareth.', 'Reduza em 1 a sua Corrupção. Reduza em 1 a de cada ouvinte ou em 1d4 a de um único ouvinte.', null, false],
-  ['martir', 'Mártir', 1, 'bp', 'Aceite sofrer dano de um ataque passivamente.', 'Cada ataque sofrido concede 1d6 para um teste seu ou de um aliado. O limite corresponde aos dados obtidos.', 'Ação bônus para oferecer um dado.', false],
-  ['confissao', 'Confissão', 1, 'car', 'Durante um diálogo, confesse um pecado do qual se arrependa.', 'Vantagem em testes de CAR contra quem ouviu a confissão, exceto ataques.', null, false],
-  ['desejo', 'Desejo', 3, 'long', 'Busque um objeto que já tenha visto, com intenção genuína.', 'Perceba sua direção. Um teste de Intuição com CAR determina a precisão.', null, false],
-  ['odio', 'Ódio', 3, null, 'A fúria impele o Mártir a matar seus inimigos e facilita a influência da entidade.', 'Acrescente um dado do mesmo tipo ao dano dos ataques físicos ou mágicos.', 'Ação para ativar, sem ação para manter. Para desativar, faça um teste de Poder com uma ação.', true],
-  ['flagelo', 'Flagelo', 3, 'bp', 'Inflija ferimentos a si mesmo deliberadamente.', 'Sofra VIG d6 de dano e converta o dano sofrido em cura para um aliado.', 'Ação.', false],
-  ['cansaco', 'Cansaço', 5, 'long', 'Permaneça acordado por pelo menos 40 horas. Até descansar, reduza o deslocamento à metade e tenha desvantagem em INT e SEN.', 'Distribua dois pontos de uso entre suas magias.', null, false],
-  ['culpa', 'Culpa', 5, 'long', 'Tenha pelo menos metade da Corrupção máxima e faça uma prece.', 'Reduza sua Corrupção em 1.', null, false],
-  ['gula', 'Gula', 5, 'long', 'O excesso causa mal-estar: comida dá desvantagem em FOR, AGI e VIG; álcool ou drogas dão desvantagem em INT, SEN e AGI.', 'Recupere 6d6 PV ou um ponto de uso de magia.', 'A condição dura uma hora.', false],
-  ['ansiedade', 'Ansiedade', 7, 'bp', 'Ative o dogma. A cada turno ativo, ganhe 1 Corrupção.', 'Você ganha uma segunda ação por turno.', 'Ação para ativar, sem ação para manter ou encerrar.', true],
-  ['sacrificio', 'Sacrifício', 7, 'long', 'Ofereça a carne de um ser em sacrifício à entidade.', 'Distribua os PV do sacrifício entre você e os aliados como cura ou PV extras, até 10 × CAR.', 'Reação.', false],
-  ['punicao', 'Punição Divina', 7, 'long', 'Faça a prece e sofra 6d8 de dano psíquico.', 'Reduza em 1d4 a Corrupção de um alvo ou a sua.', null, false],
-].map(([id, name, level, limit, rule, effect, duration, persistent]) =>
-  [id, { name, level, limit, rule, effect, duration, persistent }]));
+  ['sangue', 'Sangue', 1, 'bp', true, "Dogma do sangue", [
+    "Pré-requisito: Nv 1",
+    "Regra: Consuma algumas gotas de sangue.",
+    "Efeito: Adicione +1d8 pontos de dano sombrio aos ataques físicos ou mágicos de um aliado a 9 metros de você até o fim da cena. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de proficiência a cada descanso longo.",
+    "Duração: Ação para consumir o sangue.",
+  ]],
+  ['dor', 'Dor', 1, 'car', true, "Dogma da dor", [
+    "Pré-requisito: Nv 1",
+    "Regra: Se flagele causando 1d4 de dano toda rodada que o dogma estiver ativo.",
+    "Efeito: Todos os aliados em uma área circular de 18m de raio a partir do usuário ganham +1d4 na rolagem de testes de perícia. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de CAR a cada descanso longo.",
+    "O valor do dado aumenta para 1d6  a partir do nível 4 e aumenta para 1d8 a partir do nível 6.",
+    "Duração: Ação para ativar o dogma, ação bônus para manter.",
+  ]],
+  ['fome', 'Fome', 1, 'bp', false, "Dogma da fome", [
+    "Pré-requisito: Nv 1",
+    "Regra: Complete mais de 12 horas sem comer, em um jejum intermitente ou vomite tudo o que comeu, até sentir a dor da fome, ao fazer isso, terá desvantagens em testes que utilizam do atributo FOR, AGI e VIG até que coma novamente além de  não conseguir realizar a reação “esquiva”.",
+    "Efeito: Purificado pela libertação da carne, o faminto é capaz de curar pontos de dano na área de um círculo de 9m de raio, com foco no usuário, ele poderá decidir como dividir sua cura de 6d6 entre os alvos em seu alcance. EX: 1d6 em seis pessoas, 2d6 em uma e 4d6 em outra, etc. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de proficiência a cada descanso longo. O usuário não poderá recuperar seus próprios pontos de vida dessa forma.",
+    "Duração: ação completa para vomitar, ação bônus para curar.",
+  ]],
+  ['sermao', 'Sermão', 1, 'long', false, "Dogma do sermão", [
+    "Pré-requisito: Nv 1",
+    "Regra: Passe a palavra de vol-kareth",
+    "Efeito: Reduza 1 ponto de corrupção de cada ouvinte de sua pregação. Esta habilidade só pode ser usada uma vez a cada descanso longo. Reduza em um ponto a sua corrupção. Ao invés de afetar a um grupo, você pode optar por reduzir a corrupção de apenas um ouvinte em 1d4.",
+  ]],
+  ['martir', 'Mártir', 1, 'bp', false, "Dogma do mártir", [
+    "Pré-requisito: Nv 1",
+    "Regra: Aceite, passivamente, sofrer dano de um ataque.",
+    "Efeito: Para cada ataque sofrido, ganhe 1d6 para adicionar ao valor final de um teste de perícia seu ou de algum aliado da sua escolha. O número máximo de dados que podem ser obtidos desta forma, a cada descanso longo, é igual ao valor do seu bônus de proficiência.",
+    "Duração: ação bônus para oferecer um dado.",
+  ]],
+  ['confissao', 'Confissão', 1, 'car', false, "Dogma da confissão", [
+    "Pré-requisito: Nv 1",
+    "Regra: Confesse um pecado que se arrependa, mesmo que goste de tê-lo cometido, para alguém durante um diálogo.",
+    "Efeito: Ganhe vantagem em testes de carisma realizados contra o seu confessor, sem considerar testes de ataque. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de CAR a cada descanso longo.",
+  ]],
+  ['desejo', 'Desejo', 3, 'long', false, "Dogma do desejo", [
+    "Pré-requisito: Nv 3",
+    "Regra: Tenha sua intenção verdadeiramente voltada para encontrar o que deseja.",
+    "Efeito: Consegue sentir a direção em que se encontra um objeto que já tenha visto, realize um teste de intuição com CAR para determinar a precisão de sua busca. Você pode utilizar esta habilidade uma vez a cada descanso longo.",
+  ]],
+  ['odio', 'Ódio', 3, null, true, "Dogma do ódio", [
+    "Pré-requisito: Nv 3",
+    "Regra: Seu ódio é incontrolável, te traz a fúria, suas decisões são impensadas e seu objetivo é matar seus inimigos. A entidade tem influência com mais facilidade.",
+    "Efeito: Aumente em 1 dado do mesmo tipo o valor do dano de seus ataques físicos ou mágicos.",
+    "Duração: Ação para ativar, nenhuma ação para manter, ação para realizar um teste de poder para desativar.",
+  ]],
+  ['flagelo', 'Flagelo', 3, 'bp', false, "Dogma do flagelo", [
+    "Pré-requisito: Nv 3",
+    "Regra: Inflija ferimentos em si mesmo, através de agressão intencional.",
+    "Efeito: A partir do sacrifício, você transmuta a dor em vida. Cause a si mesmo [VIG]*d6 pontos de dano, o dano sofrido é convertido em pontos de vida para um aliado de sua escolha. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de proficiência.",
+    "Duração: Ação",
+  ]],
+  ['cansaco', 'Cansaço', 5, 'long', false, "Dogma do cansaço", [
+    "Pré-requisito: Nv 5",
+    "Regra: Se prive de dormir, não realizando nenhum descanso enquanto seus parceiros repousam, permanecendo acordado por pelo menos 40 horas. Seu deslocamento é cortado pela metade até que descanse novamente, também possui desvantagem em testes de INT e SEN até que descanse novamente. Esta habilidade só pode ser usada uma vez a cada descanso longo.",
+    "Efeito: Recupera 2 pontos de usos, que podem ser distribuídos entre suas magias.",
+  ]],
+  ['culpa', 'Culpa', 5, 'long', false, "Dogma da culpa", [
+    "Pré-requisito: Nv 5",
+    "Regra: A culpa dos seus pecados atinge sua alma e corrompe por dentro (esteja com o seu valor de corrupção igual ou maior que a metade do seu máximo),",
+    "Efeito: Reduz 1 ponto de corrupção seu após rezar para a entidade. Esta habilidade pode ser utilizada uma vez a cada descanso longo.",
+  ]],
+  ['gula', 'Gula', 5, 'long', false, "Dogma da gula", [
+    "Pré-requisito: Nv 5",
+    "Regra: Consuma comida, drogas ou álcool em excesso, causando mal-estar. Caso tenha abusado da comida, ganhe desvantagem em testes de FOR, AGI e VIG, caso tenha abusado de álcool ou drogas, ganhe desvantagem em testes de INT, SEN e AGI, por 1 hora.",
+    "Efeito: Recupere 6d6 pontos de vida ou 1 ponto de uso de uma magia. Esta habilidade só pode ser usada 1 vez a cada descanso longo.",
+  ]],
+  ['ansiedade', 'Ansiedade', 7, 'bp', true, "Dogma da ansiedade", [
+    "Pré-requisito: Nv 7",
+    "Regra: A pressa e a ansiedade te corroem por dentro, você necessita uma resolução rápida.",
+    "Efeito: Ao ativar essa habilidade, você poderá realizar uma segunda ação por turno. Cada turno que esta habilidade estiver ativa, o usuário aumenta em 1 ponto a sua corrupção. Esta habilidade pode ser usada um número de vezes igual ao seu bônus de proficiência a cada descanso longo.",
+    "Duração: Ação para ativar, não gasta ação para manter e nem para cancelar.",
+  ]],
+  ['sacrificio', 'Sacrifício', 7, 'long', false, "Dogma do sacrifício", [
+    "Pré-requisito: Nv 7",
+    "Regra: Realize um sacrifício de carne de um ser para a entidade.",
+    "Efeito: Compartilhe os pontos de vida do sacrifício entre você e seus aliados como cura ou pontos extras de vida. Esta habilidade pode ser utilizada uma vez a cada descanso longo. O máximo de pontos de vida absorvíveis desta forma é igual a 10*CAR.",
+    "Duração: Reação.",
+  ]],
+  ['punicao', 'Punição Divina', 7, 'long', false, "Dogma da punição divina", [
+    "Pré-requisito: Nv 7",
+    "Regra: Reze para a entidade, implorando por seu flagelo purificador, sofrendo 6d8 pontos de dano psíquico. Esta habilidade pode ser usada uma vez a cada descanso longo.",
+    "Efeito: Reduz 1d4 de pontos de corrupção de um alvo, ou de si mesmo.",
+  ]],
+].map(([id, name, level, limit, persistent, title, officialText]) =>
+  [id, { name, level, limit, persistent, title, officialText }]));
 
 export function dogmaEffectAt(id, level) {
-  const { effect } = dogmas[id];
-  return typeof effect === 'function' ? effect(level) : effect;
+  if (id === 'dor') return 'Aliados a até 18 m recebem +1d' + (level >= 6 ? 8 : level >= 4 ? 6 : 4) + ' em testes de perícia.';
+  return dogmas[id].officialText.find(line => line.startsWith('Efeito:'));
 }
 
 export const categories = {
@@ -207,14 +303,18 @@ export function recordDogmaUse(sheet, id) {
   return true;
 }
 
+export function recordRest(sheet) {
+  sheet.death.painShellUsed = false;
+  sheet.death.painShellWindow = false;
+}
+
 export function recordLongRest(sheet) {
   for (const [id, entry] of Object.entries(sheet.dogmas)) {
     if (id !== 'flagelo' && entry?.known && maximumUses(sheet, id) !== null) entry.spent = 0;
   }
   sheet.rites.heterodox = 0;
   sheet.rites.transmit = false;
-  sheet.death.painShellUsed = false;
-  sheet.death.painShellWindow = false;
+  recordRest(sheet);
 }
 
 export function recordHeterodoxUse(sheet, id) {

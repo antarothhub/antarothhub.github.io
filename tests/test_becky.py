@@ -41,7 +41,7 @@ class BeckySheetTest(unittest.TestCase):
                 page.get_by_role("button", name="Abrir ficha de Becky", exact=True).click()
                 expect(page.get_by_label("Nível", exact=True)).to_have_value("2")
                 expect(page.locator("#command-balance")).to_have_value("")
-                expect(page.locator("#class-abilities")).to_contain_text("Bênção do Mar")
+                expect(page.locator("#class-abilities")).to_contain_text("Benção do mar")
                 expect(page.locator("#class-abilities")).not_to_contain_text("Imperatriz")
                 page.get_by_label("CAR", exact=True).fill("2")
                 expect(page.locator("#command-maximum")).to_have_text("/ 10")
@@ -91,7 +91,7 @@ class BeckySheetTest(unittest.TestCase):
                 expect(page.locator("#command-balance")).to_have_value("7")
                 page.wait_for_function("navigator.serviceWorker.controller !== null")
                 self.assertTrue(page.evaluate("""async () => {
-                    const name = (await caches.keys()).find(key => key.endsWith(':becky-local:13'));
+                    const name = (await caches.keys()).find(key => key.endsWith(':becky-local:14'));
                     return !!name && !!(await (await caches.open(name)).match(new URL('../assets/art/becky-vigilia.webp', location)));
                 }"""))
                 desktop.set_offline(True)

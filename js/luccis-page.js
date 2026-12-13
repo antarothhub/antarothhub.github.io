@@ -106,8 +106,11 @@ function setupEscolhido({ read, commit }) {
     fields.replaceChildren();
     showMessage('class-action-result', '');
     find('class-dialog-title').textContent = ability.name;
-    find('class-dialog-summary').textContent = ability.description;
+    const summary = find('class-dialog-summary');
+    summary.replaceChildren(el('p', ability.level ? 'Regra oficial · Classes Torres' : 'Uso da ficha', 'hint'),
+      ...ability.description.split('\n').map(paragraph => el('p', paragraph)));
     apply.disabled = false;
+    if (ability.level) fields.append(el('p', 'Uso da ficha', 'hint'));
     const rule = chosenActions[id];
     if (rule?.confirm) addInput('confirmed', checkbox(rule.confirm, true));
     if (id === 'scene') addInput('confirmed', checkbox('Confirmo que a cena terminou.', true));
@@ -135,6 +138,9 @@ function setupEscolhido({ read, commit }) {
     if (rule?.reaction) {
       addInput('reaction', selectField('Reação', [['block', 'Bloqueio'], ['dodge', 'Esquiva']]));
       addInput('magic', checkbox('O ataque é mágico'));
+    }
+    if (ability.level && (id === 'deflect' && ability.level >= 3 || id === 'repeat')) {
+      fields.append(el('p', 'Registre apenas uma das duas manobras para esta ação bônus.', 'hint'));
     }
     if (rule?.cost) fields.append(el('p', 'Custo: ' + rule.cost + ' Dado(s) de Alma.', 'hint'));
     dialog.showModal();
@@ -230,12 +236,14 @@ function setupEscolhido({ read, commit }) {
     find('class-empty').hidden = level !== null;
     for (const id of ['reaction-open', 'next-turn', 'end-scene', 'rest']) find(id).hidden = level === null;
     const cards = availableChosenActions(level).map(ability => {
-      const { id, name, level: unlock, description } = ability;
+      const { id, name, level: unlock, description, group } = ability;
       const card = el('details', null, 'class-ability');
       card.dataset.key = id;
       const summary = el('summary', name);
       summary.append(el('span', 'Nível ' + unlock, 'ability-level'));
-      card.append(summary, el('p', description));
+      card.append(summary);
+      if (group) card.append(el('p', group, 'hint'));
+      card.append(...description.split('\n').map(paragraph => el('p', paragraph)));
       if (Object.hasOwn(chosenActions, id)) card.append(button('Usar ' + name, () => open(id, ability)));
       if (id === 'transcend') card.append(' ', button('Rolar dano da forma', () => open('transcend-damage')));
       if (id === 'transmute') card.append(' ', button('Rolar penalidade do ponto fraco', () => open('weak-point')));

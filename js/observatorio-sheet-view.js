@@ -47,11 +47,13 @@ function projectEblis(sheet, totals) {
     const entry = sheet.dogmas[id];
     const maximum = maximumUses(sheet, id);
     return {
-      name: rule.name,
-      description: [rule.rule, dogmaEffectAt(id, level), rule.duration, text(entry.description)].filter(Boolean).join('\n\n'),
+      name: rule.title,
+      description: rule.officialText.join('\n\n'),
       fields: [
         ['Nível', rule.level], ['Usos', maximum == null ? null : pair(remaining(sheet, id), maximum)],
         ['Estado', entry.active ? 'Ativo' : null], ['Manutenções registradas', numeric(entry.maintenance)],
+        ['Bônus neste nível', id === 'dor' ? dogmaEffectAt(id, level) : null],
+        ['Descrição importada', text(entry.description)],
       ],
     };
   });
@@ -68,9 +70,9 @@ function projectClass(character, sheet, totals) {
         ...seaEntities.map(name => [name, { active: 'Invocada', destroyed: 'Destruída' }[log.entities[name]] ?? 'Disponível']),
         ...seaEntities.filter(name => log.life?.[name] != null).map(name => ['PV atuais · ' + name, log.life[name]]),
         ['Invocação favorita', log.favorite],
-        ['Bênção do Mar', log.blessing ? 'Usada' : 'Sem uso registrado']],
+        ['Benção do mar', log.blessing ? 'Usada' : 'Sem uso registrado']],
       classAbilities: commanderReference.filter(([level]) => level <= sheet.resources.level)
-        .map(([level, name, description]) => ({ name, description, fields: [['Nível', level]] })),
+        .map(([level, id, description, name = id]) => ({ name, description, fields: [['Nível', level]] })),
       classDogmas: [],
     };
   }
@@ -85,8 +87,8 @@ function projectClass(character, sheet, totals) {
       ['Reação no turno', soul.reactionUsed ? 'Usada' : 'Sem uso registrado'],
       ['Transcender', soul.transcending ? 'Ativo' : null],
     ];
-    const classAbilities = availableChosenActions(sheet.resources.level).map(({ id, name, level, description }) => ({
-      name, description, fields: [['Nível', level], ['Custo em Dados de Alma', chosenActions[id]?.cost || null]],
+    const classAbilities = availableChosenActions(sheet.resources.level).map(({ id, name, level, description, group }) => ({
+      name, description, fields: [['Nível', level], ['Grupo', group], ['Custo em Dados de Alma', chosenActions[id]?.cost || null]],
     }));
     const classDogmas = soul.observations.map(({ kind, target, note }) => ({
       name: (kind === 'soul' ? 'Alma · ' : 'Fraquezas e resistências · ') + target, description: note, fields: [],
@@ -94,8 +96,8 @@ function projectClass(character, sheet, totals) {
     return { resources, classAbilities, classDogmas };
   }
   const resources = [
-    ['Dados de Bruma', pair(sheet.mist.balance, totals.mistMax)],
-    ['Bruma gasta no turno', pair(sheet.mist.spentTurn, totals.bp)],
+    ['Dados de Névoa', pair(sheet.mist.balance, totals.mistMax)],
+    ['Dados de Névoa gastos no turno', pair(sheet.mist.spentTurn, totals.bp)],
     ['Sentinelas ativas', numeric(sheet.mist.sentinels)],
     ['Reação no turno', sheet.mist.reactionUsed ? 'Usada' : 'Sem uso registrado'],
     ['Proficiências extras', pair(totals.additional, totals.additionalMax)],
@@ -106,7 +108,7 @@ function projectClass(character, sheet, totals) {
     const limit = limitFor(totals, id);
     const spent = sheet.mist.uses[id] ?? 0;
     const fields = [['Nível', ability.level]];
-    if (actions[id]?.cost) fields.push(['Custo em Dados de Bruma', actions[id].cost]);
+    if (actions[id]?.cost) fields.push(['Custo em Dados de Névoa', actions[id].cost]);
     if (limit !== null) fields.push(['Usos restantes', pair(Math.max(0, limit - spent), limit)]);
     if (id === 'opportunity') fields.push(['Dano por dado', totals.opportunityDice]);
     return { name, description, fields };
@@ -197,7 +199,7 @@ function recordList(entries) {
   for (const { name, description, fields } of entries) {
     const item = el('li');
     item.append(el('h4', name));
-    if (description) item.append(el('p', description));
+    if (description) item.append(...description.split(/\r?\n+/).map(paragraph => el('p', paragraph)));
     const populated = fields.filter(([, value]) => typeof value === 'number' || text(value));
     if (populated.length) item.append(metricList(populated));
     list.append(item);

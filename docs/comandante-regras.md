@@ -80,3 +80,14 @@ Invocar uma entidade dispensa ação. Ordenar um comando a uma entidade é açã
 - Confirme a duração de Imobilizar, Bombardear Água e Espelho d’Água e a DT de Tenacidade contra o afogamento. A fonte também não define o alcance de Retirada ou um limite geral de entidades simultâneas.
 - Esclareça quantos testes subsequentes recebem o bônus de Incentivar e se um novo uso renova o efeito.
 - Defina o efeito mecânico de Imperatriz do Mar se a mesa precisar usá-lo. Os espaços vazios da tabela continuam reservados.
+
+## Conferência textual da ficha de Becky
+
+A ficha e o Observatório exibem a redação da aba Comandante, consultada diretamente no Drive na edição de 12/12/2026 às 19h56 em Araguaína. O quadro acima serve como índice técnico. A seção **Regras da classe** conserva os nomes, pré-requisitos, custos e efeitos da fonte. O **Diário de comando** reúne os controles de registro e as orientações da aplicação.
+
+- **Recursos, entidades e manobras.** Os verbetes Pontos de comando, Entidades do mar e Manobras de combate aparecem separadamente. Vida, atributos e perícias de Fenrir, Cerberus e Argos estão em verbetes próprios. O diário pede confirmação da ação bônus para ordenar, ou da ação adicional já registrada.
+- **Efeitos incompletos anteriormente.** Espelho d’água agora mostra a redução de deslocamento, a consequência da falha para atravessar e o afogamento. Derrubar inclui perda de movimento, a ação para ficar de pé e a vantagem de ataques. Imobilizar explicita que a condição impede deslocamento. Água doce mantém a ausência de gasto na falha.
+- **Níveis e custos.** A ficha separa Aumento de atributo I de Invocação potente I e Aumento de atributo II de Focar entidade I. As opções registráveis conservam suas chaves e os custos existentes; o texto oficial de Focar II mantém os dois pontos adicionais.
+- **Invocação potente.** O retorno da rolagem mostra o resultado base e a aplicação do BP de Invocação potente II. A combinação com o CAR de Invocação potente I continua sujeita à mestra. Efeitos sobre terceiros continuam sendo resolvidos em mesa.
+
+A fonte não esclarece se o limite de Focar é compartilhado entre entidades por turno. A ficha conserva a contagem atual por entidade até a confirmação. A duração e as DTs sem valor explícito, o atributo de Água doce e a distribuição de dano permanecem nas questões acima.
