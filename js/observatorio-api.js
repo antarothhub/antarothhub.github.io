@@ -8,7 +8,7 @@ export class WatchError extends Error {
   }
 }
 
-export function createWatchApi({ url, publishableKey }, fetcher = fetch) {
+export function createWatchApi({ url, publishableKey, becky }, fetcher = fetch) {
   const server = new URL(url);
   const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(server.hostname);
   if (server.username || server.password || server.search || server.hash ||
@@ -71,7 +71,7 @@ export function createWatchApi({ url, publishableKey }, fetcher = fetch) {
       return sessionOf(await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh }, null, signal), session);
     },
     read(session, signal) {
-      return post('/rest/v1/rpc/antaroth_observe_sheets', {}, session, signal);
+      return post('/rest/v1/rpc/antaroth_observe_sheets', becky === true ? { p_include_becky: true } : {}, session, signal);
     },
     comms(operation, body, session, signal) {
       const endpoints = {

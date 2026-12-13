@@ -8,10 +8,11 @@ import { abilities, actions, lexohSkill, lexohStats, limitFor, normalizeLexoh } 
 import { generalStats, normalizeNyara, recordLabels, skillState } from './nyara-rules.js';
 import { availableChosenActions, chosenActions } from './luccis-abilities.js';
 import { luccisSkill, luccisStats, normalizeLuccis } from './luccis-rules.js';
+import { beckySkill, beckyStats, commanderReference, commanderState, normalizeBecky, seaEntities } from './becky-rules.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
-const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis };
-const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion' };
+const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis, becky: normalizeBecky };
+const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion', becky: 'beckyVersion' };
 const entryLabels = {
   quantity: 'Quantidade', spaces: 'Espaços por unidade', damage: 'Dano', range: 'Alcance',
   resistance: 'Resistência', duration: 'Duração', recharge: 'Recarga',
@@ -60,6 +61,19 @@ function projectEblis(sheet, totals) {
 function projectClass(character, sheet, totals) {
   if (character.id === 'eblis') return projectEblis(sheet, totals);
   if (character.id === 'nyara') return { resources: [], classAbilities: [], classDogmas: [] };
+  if (character.id === 'becky') {
+    const log = commanderState(sheet);
+    return {
+      resources: [['Pontos de Comando', pair(sheet.command.balance, totals.commandMax)],
+        ...seaEntities.map(name => [name, { active: 'Invocada', destroyed: 'Destruída' }[log.entities[name]] ?? 'Disponível']),
+        ...seaEntities.filter(name => log.life?.[name] != null).map(name => ['PV atuais · ' + name, log.life[name]]),
+        ['Invocação favorita', log.favorite],
+        ['Bênção do Mar', log.blessing ? 'Usada' : 'Sem uso registrado']],
+      classAbilities: commanderReference.filter(([level]) => level <= sheet.resources.level)
+        .map(([level, name, description]) => ({ name, description, fields: [['Nível', level]] })),
+      classDogmas: [],
+    };
+  }
   if (character.id === 'luccis') {
     const { soul } = sheet;
     const resources = [
@@ -133,12 +147,12 @@ export function projectWatchSheet(character, document) {
   )) throw new Error('Ficha de Eblis incompleta.');
 
   const sheet = parse(document);
-  const totals = character.id === 'eblis' ? derived(sheet) :
-    character.id === 'lexoh' ? lexohStats(sheet) : character.id === 'luccis' ? luccisStats(sheet) : generalStats(sheet);
+  const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats }[character.id] ?? generalStats;
+  const totals = statsFor(sheet);
   const { life, corruption, level } = sheet.resources;
   const conditions = text(sheet.conditions);
   const statuses = [totals.dying && 'Morrendo', totals.corruptionPeak && 'Corrupção máxima'].filter(Boolean);
-  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill }[character.id] ?? skillState;
+  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill, becky: beckySkill }[character.id] ?? skillState;
   const skillRows = skills.map(([id, name, fallback]) => {
     const state = totals.skills?.[id] ?? selectSkill(sheet, id, fallback);
     const attribute = character.id === 'lexoh' && id === 'crime' && level >= 6 ? 'AGI + INT' : state.attribute;

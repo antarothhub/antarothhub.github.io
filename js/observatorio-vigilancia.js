@@ -6,7 +6,7 @@ import { createWatchApi } from './observatorio-api.js';
 import { mountWatchComms } from './observatorio-comms.js';
 import { projectWatchSheet, renderWatchSheet } from './observatorio-sheet-view.js';
 
-const visibleIds = new Set(['eblis', 'nyara', 'lexoh', 'luccis']);
+const visibleIds = new Set(['eblis', 'nyara', 'lexoh', 'luccis', 'becky']);
 const roster = new Map(characters.map(character => [
   character.id, character.id === 'nyara' ? { ...character, theme: 'jade' } : character,
 ]));
@@ -66,19 +66,20 @@ export async function prepareWatch(host, lockEntrance) {
   const find = id => host.querySelector('#' + id);
   const space = find('reef-water');
   const canvas = find('reef-flow');
-  if (observerConfig.luccis === true) {
-    const dormant = space.querySelector('[data-character="luccis"]');
+  for (const id of ['luccis', 'becky']) {
+    if (observerConfig[id] !== true) continue;
+    const dormant = space.querySelector(`[data-character="${id}"]`);
     const node = parsed.createElement('button');
     node.type = 'button';
-    node.dataset.observe = 'luccis';
+    node.dataset.observe = id;
     node.dataset.theme = dormant.dataset.theme;
-    node.className = 'reef-organism reef-organism--luccis';
+    node.className = 'reef-organism reef-organism--' + id;
     const globe = parsed.createElement('span');
     globe.className = 'reef-globe';
     globe.setAttribute('aria-hidden', 'true');
     const label = parsed.createElement('span');
     label.className = 'reef-organism-name';
-    label.textContent = 'Luccis';
+    label.textContent = roster.get(id).name;
     node.append(globe, label);
     dormant.parentElement.before(node);
     dormant.remove();

@@ -1,0 +1,168 @@
+/* Vigília Abissal. O selo conserva a geometria oceano de themes.css. */
+:root[data-sheet="becky"] {
+  color-scheme: dark;
+  --ground: #102323;
+  --ambient: #28413a;
+  --paper: #172d2c;
+  --field: #203936;
+  --field-hover: #263d36;
+  --ink: #eee9d8;
+  --muted: #b5c3ad;
+  --line: #526459;
+  --strong-line: #7a8e7c;
+  --accent: #deb97e;
+  --trim: #c6a671;
+  --life-ink: #93bfaa;
+  --corruption-ink: #ce9785;
+}
+[data-sheet="becky"] body {
+  background: radial-gradient(ellipse at 10% 0, var(--ambient) 0, transparent 45rem), var(--ground);
+}
+[data-sheet="becky"] body::before { display: none; }
+[data-sheet="becky"] ::selection { color: #172323; background: #ddbf87; }
+[data-sheet="becky"] :is(.masthead, main) { width: min(100% - 2rem, 77rem); }
+[data-sheet="becky"] .masthead { min-height: 69px; }
+[data-sheet="becky"] main {
+  display: grid;
+  grid-template-columns: 182px minmax(0, 1fr);
+  grid-template-areas: "hero hero" "nav log";
+  gap: 1.35rem;
+  margin-block: 1.35rem .65rem;
+}
+[data-sheet="becky"] .identity {
+  grid-area: hero;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  min-height: 24rem;
+  margin: 0;
+  border-bottom: 3px double var(--trim);
+  overflow: hidden;
+  background: #18322e;
+}
+[data-sheet="becky"] .identity-title { padding: clamp(1.4rem, 5vw, 3.65rem); }
+[data-sheet="becky"] .identity h1 {
+  color: #f8efda;
+  font: 650 clamp(4.4rem, 11vw, 9rem)/.81 var(--heading);
+  letter-spacing: -.045em;
+}
+[data-sheet="becky"] .identity-role { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin: .61rem 0 1rem; }
+[data-sheet="becky"] .identity #sheet-class { color: var(--ink); margin: 0; font: 620 clamp(1.38rem, 3vw, 2.05rem)/1.15 var(--heading); letter-spacing: normal; }
+[data-sheet="becky"] #level-slot label { display: inline-flex; gap: .4rem; align-items: center; margin: 0; font-size: .78rem; }
+[data-sheet="becky"] #level-slot input { width: 3.2rem; background: #203833; }
+[data-sheet="becky"] .combat-link {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .8rem;
+  color: #f6e5bf;
+  background: #203833;
+  border: 1px solid #b69867;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+}
+[data-sheet="becky"] .combat-link:hover { text-decoration: underline; }
+[data-sheet="becky"] .nautical-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image: linear-gradient(to right, #0c2525 3%, #0c2525c2 24%, #132c2860 60%, #1022223d),
+    url("../assets/art/becky-vigilia.webp");
+  background-color: var(--field);
+  background-size: cover;
+  background-position: 50% 44%;
+}
+[data-sheet="becky"] .nautical-art .character-symbol {
+  --character-symbol-size: clamp(3.5rem, 9vw, 7.25rem);
+  position: absolute;
+  right: clamp(1.7rem, 6vw, 6rem);
+  bottom: clamp(1.7rem, 4vw, 3.4rem);
+  background: #16332edc;
+  color: var(--trim);
+  border-color: currentColor;
+  box-shadow: 0 3px 9px #0007;
+  opacity: 1;
+}
+[data-sheet="becky"] .vigilia-nav {
+  grid-area: nav;
+  display: grid;
+  position: sticky;
+  align-self: start;
+  top: .9rem;
+  border-block: 1px solid var(--line);
+}
+[data-sheet="becky"] .vigilia-nav a { display: flex; align-items: center; min-height: 44px; padding-inline: .8rem; border-bottom: 1px solid #5d716062; color: #d8dfcd; text-decoration: none; }
+[data-sheet="becky"] .vigilia-nav a:last-child { border-bottom: 0; }
+[data-sheet="becky"] main:not(:has(.leaf:target)) .vigilia-nav [href="#combate"],
+[data-sheet="becky"] main:has(#combate:target) .vigilia-nav [href="#combate"],
+[data-sheet="becky"] main:has(#pericias:target) .vigilia-nav [href="#pericias"],
+[data-sheet="becky"] main:has(#registros:target) .vigilia-nav [href="#registros"],
+[data-sheet="becky"] main:has(#habilidades:target) .vigilia-nav [href="#habilidades"],
+[data-sheet="becky"] main:has(#arquivo:target) .vigilia-nav [href="#arquivo"] {
+  color: #fae4a8;
+  background: #263d36;
+  box-shadow: inset 3px 0 var(--trim);
+}
+[data-sheet="becky"] .vigilia-nav a:hover { text-decoration: underline; }
+[data-sheet="becky"] .chart-column,
+[data-sheet="becky"] .chart-columns { display: contents; }
+[data-sheet="becky"] .pages { grid-area: log; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+[data-sheet="becky"] .leaf { background: var(--paper); border-width: 1px 0 0; box-shadow: 0 8px 14px #070e0e3b; }
+[data-sheet="becky"] .leaf h2 { display: block; color: #f0e5c9; padding-bottom: .58rem; border-bottom: 1px solid var(--line); }
+[data-sheet="becky"] .leaf h2::after { display: none; }
+[data-sheet="becky"] :is(#combate, #arquivo) { grid-column: 1 / -1; }
+[data-sheet="becky"] .vital { border: 0; border-bottom: 1px solid var(--line); background: var(--field); }
+[data-sheet="becky"] .track { background: var(--paper); border: 0; }
+[data-sheet="becky"] .track::after { display: none; }
+[data-sheet="becky"] .command-strip {
+  display: grid;
+  grid-template-columns: 1fr minmax(9.4rem, .65fr);
+  align-items: center;
+  gap: .4rem .7rem;
+  margin-top: .75rem;
+  padding: .78rem .8rem;
+  border: 3px double #ac8c56;
+  background: #121f1e;
+}
+[data-sheet="becky"] .command-strip label { color: #e7bf76; font-weight: 750; letter-spacing: .04em; margin: 0; }
+[data-sheet="becky"] .command-strip .stepper { grid-column: 2; grid-row: 1 / span 2; }
+[data-sheet="becky"] #command-feedback { grid-column: 1 / -1; margin: 0; }
+[data-sheet="becky"] .command-marks { grid-column: 1; display: flex; flex-wrap: wrap; gap: .3rem; }
+[data-sheet="becky"] .command-marks span { width: 13px; height: 13px; border: 1px solid var(--trim); border-radius: 50%; background: #3b4739; box-shadow: inset 0 0 0 2px #202d28; }
+[data-sheet="becky"] .command-marks [data-filled] { background: #debb83; }
+[data-sheet="becky"] .command-card { border-bottom: 1px solid var(--line); padding: .35rem 0; }
+[data-sheet="becky"] .command-card summary { color: #f0e5c9; font: 700 1.32rem/1.2 var(--heading); min-height: 44px; align-content: center; }
+[data-sheet="becky"] #command-status { list-style: none; padding: 0; }
+[data-sheet="becky"] #command-status li { padding: .5rem .15rem; border-bottom: 1px solid var(--line); }
+[data-sheet="becky"] :is(.mobile-nav, #mobile-combat-slot) { background: var(--paper); }
+[data-sheet="becky"] .mobile-nav a[aria-current] { background: var(--field-hover); color: #fae4a8; box-shadow: inset 0 -2px var(--trim); }
+[data-sheet="becky"] #combat-stats > :last-child dt { white-space: nowrap; }
+@media (min-width: 791px) {
+  [data-sheet="becky"] .stats { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(min-content, 1fr); }
+}
+@media (max-width: 790px) {
+  [data-sheet="becky"] :is(.masthead, main) { width: calc(100% - 1.35rem); }
+  [data-sheet="becky"] .masthead { min-height: 52px; }
+  [data-sheet="becky"] main { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "pinned" "log"; gap: .9rem; }
+  [data-sheet="becky"] .identity { min-height: 16rem; }
+  [data-sheet="becky"] .identity-title { padding: 1.1rem; }
+  [data-sheet="becky"] .identity h1 { font-size: clamp(3.2rem, 12vw, 5rem); }
+  [data-sheet="becky"] .nautical-art { background-position: 64% center; }
+  [data-sheet="becky"] .vigilia-nav { display: none; }
+  [data-sheet="becky"] #mobile-combat-slot { grid-area: pinned; }
+  [data-sheet="becky"] .pages { grid-template-columns: minmax(0, 1fr); }
+  [data-sheet="becky"] .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-sheet="becky"] .command-strip .stepper button { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 430px) {
+  [data-sheet="becky"] .command-strip { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  [data-sheet="becky"] .command-strip .stepper { grid-area: auto; }
+  [data-sheet="becky"] .command-marks { justify-content: center; }
+}
+[data-sheet="becky"][data-mobile-sheet] main { display: block; }
+[data-sheet="becky"][data-mobile-sheet] .identity { margin-bottom: .9rem; }
+[data-sheet="becky"][data-mobile-sheet] .vigilia-nav { display: none; }
+[data-sheet="becky"][data-mobile-sheet] .pages { grid-template-columns: minmax(0, 1fr); }

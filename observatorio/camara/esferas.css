@@ -106,6 +106,7 @@ body.reef {
 .reef-organism--nyara { --rx: 30%; --ry: 62%; }
 .reef-organism--lexoh { --rx: 74%; --ry: 44%; }
 .reef-organism--luccis { --rx: 80%; --ry: 22%; }
+.reef-organism--becky { --rx: 83%; --ry: 69%; }
 .reef-organism[aria-pressed="true"] { --reef-scale: 1.34; z-index: 3; }
 .reef-globe {
   --tone: var(--accent, #cff7e3);
@@ -283,6 +284,7 @@ body.reef {
   .reef-organism--nyara { --rx: 18%; --ry: 53%; }
   .reef-organism--lexoh { --rx: 82%; --ry: 49%; }
   .reef-organism--luccis { --rx: 79%; --ry: 76%; }
+  .reef-organism--becky { --rx: 46%; --ry: 84%; }
   .reef-organism-name { margin-top: .3rem; }
   .reef-spore--nacht { --rx: 18%; --ry: 82%; }
   .reef-spore--becky { --rx: 49%; --ry: 87%; }

@@ -5,5 +5,5 @@ export const characters = [
   { id: 'nyara', name: 'Nyara', theme: 'cobre', className: null, sheetUrl: './fichas/nyara.html' },
   { id: 'luccis', name: 'Luccis', theme: 'celeste', className: 'Escolhido', sheetUrl: './fichas/luccis.html' },
   { id: 'lexoh', name: 'Lexo’h', theme: 'nevoa', className: 'Prometida', sheetUrl: './fichas/lexoh.html' },
-  { id: 'becky', name: 'Becky', theme: 'oceano', className: null },
+  { id: 'becky', name: 'Becky', theme: 'oceano', className: 'Comandante', sheetUrl: './fichas/becky.html' },
 ];

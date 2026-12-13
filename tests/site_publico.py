@@ -11,6 +11,7 @@ PUBLIC_FILES = (
     ".nojekyll", "index.html", "eblis-offline-worker.js",
     "fichas/eblis.html", "fichas/nyara.html", "fichas/lexoh.html",
     "fichas/luccis.html", "assets/art/luccis-astrum.webp", "css/luccis.css",
+    "fichas/becky.html", "assets/art/becky-vigilia.webp", "css/becky.css",
     "assets/art/fibra.webp", "assets/art/diagrama.webp", "assets/art/torres.webp",
     "assets/fonts/cormorant-garamond-latin.woff2", "assets/fonts/OFL-Cormorant-Garamond.txt",
     "assets/fonts/cinzel-latin.woff2", "assets/fonts/OFL-Cinzel.txt",
@@ -21,6 +22,7 @@ PUBLIC_FILES = (
     "js/hub.js", "js/characters.js", "js/settings.js", "js/storage.js", "js/wheel.js", "js/wheel-art.js",
     "js/eblis-dom.js", "js/eblis-import.js", "js/eblis-rules.js", "js/sheet-format.js", "js/sheet-inventory.js",
     "js/lexoh-rules.js", "js/nyara-rules.js",
+    "js/becky-rules.js", "js/becky-page.js", "js/becky-online.js", "js/becky-offline.js", "js/becky-cloud-config.js",
     "js/luccis-rules.js", "js/luccis-abilities.js", "js/luccis-page.js",
     "js/luccis-online.js", "js/luccis-offline.js", "js/luccis-cloud-config.js",
     "js/character-comms.js", "js/observatorio-comms.js",
@@ -56,10 +58,10 @@ def prepare_release(site, mode):
     if mode == "fichas":
         return
     communications = "true" if mode == "comunicacoes" else "false"
-    luccis = ", luccis: true" if mode == "comunicacoes" else ""
+    active_sheets = ", luccis: true, becky: true" if mode == "comunicacoes" else ""
     (site / "observatorio/camara/config.js").write_text(
         "import { eblisOfficialConfig } from '../../js/eblis-cloud-config.js';\n"
-        f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}{luccis} }};\n",
+        f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}{active_sheets} }};\n",
         encoding="utf-8",
     )
     if mode == "comunicacoes":
@@ -72,11 +74,12 @@ def prepare_release(site, mode):
                 raise ValueError(f"Configuração não reconhecida: {path.name}")
             config = f"{exported} = {{ ...eblisOfficialConfig, communications: true }};"
             path.write_text(source.replace(original, config), encoding="utf-8")
-        (site / "js/luccis-cloud-config.js").write_text(
-            "import { eblisOfficialConfig } from './eblis-cloud-config.js';\n"
-            "export const luccisCloudConfig = { ...eblisOfficialConfig, communications: true };\n",
-            encoding="utf-8",
-        )
+        for character in ("luccis", "becky"):
+            (site / f"js/{character}-cloud-config.js").write_text(
+                "import { eblisOfficialConfig } from './eblis-cloud-config.js';\n"
+                f"export const {character}CloudConfig = {{ ...eblisOfficialConfig, communications: true }};\n",
+                encoding="utf-8",
+            )
 
 
 if __name__ == "__main__":

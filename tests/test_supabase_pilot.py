@@ -61,6 +61,9 @@ def wait_for(predicate):
 
 
 class Fixture:
+    def __init__(self, through=None):
+        self.through = through
+
     def __enter__(self):
         self.cleanup = ExitStack()
         try:
@@ -131,8 +134,13 @@ class Fixture:
         }
         run([auth, "migrate"], env={**self.env, **auth_env}, check=True, capture_output=True)
         migrations = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
+        self.sql("""create schema supabase_migrations;
+            create table supabase_migrations.schema_migrations (version text primary key, name text);""")
         for path in migrations:
-            self.sql("", "-f", path)
+            version = path.name.split("_", 1)[0]
+            if self.through is not None and version > self.through:
+                break
+            self.apply_migration(path)
             if path.name.endswith("_antaroth_sync_tables.sql"):
                 # No Supabase hospedado, o papel interno não recebe USAGE em auth.
                 self.sql("revoke usage on schema auth from antaroth_sync_writer;")
@@ -172,6 +180,12 @@ class Fixture:
 
     def dsn(self, role):
         return f"postgres://{role}@/postgres?host={quote(str(self.socket), safe='')}&port={self.ports['postgres']}"
+
+    def apply_migration(self, path):
+        self.sql("", "-f", path)
+        version, name = path.stem.split("_", 1)
+        self.sql("insert into supabase_migrations.schema_migrations values (:'version', :'name');",
+                 "-v", f"version={version}", "-v", f"name={name}")
 
     def sql(self, command, *options):
         result = run([self.pg / "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",

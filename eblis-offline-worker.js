@@ -1,7 +1,7 @@
 // Somente arquivos públicos desta versão. A fila e os dados privados ficam no IndexedDB.
 const root = self.registration.scope;
 const prefix = 'antaroth-eblis:' + root;
-const cacheName = prefix + ':12';
+const cacheName = prefix + ':13';
 const paths = [
   '', 'index.html', 'fichas/eblis.html',
   'css/eblis.css', 'css/themes.css', 'css/character-symbol.css', 'css/hub.css',
@@ -19,6 +19,9 @@ const paths = [
   'fichas/luccis.html', 'css/luccis.css', 'assets/art/luccis-astrum.webp',
   'js/luccis-page.js', 'js/luccis-online.js', 'js/luccis-offline.js',
   'js/luccis-rules.js', 'js/luccis-abilities.js', 'js/luccis-cloud-config.js',
+  'fichas/becky.html', 'css/becky.css', 'assets/art/becky-vigilia.webp',
+  'js/becky-page.js', 'js/becky-online.js', 'js/becky-offline.js', 'js/becky-rules.js', 'js/becky-cloud-config.js',
+  'js/character-comms.js', 'css/comms.css',
   'js/sheet-inventory.js',
   'js/character-sheet-online.js', 'js/character-sheet-offline.js',
   'js/eblis-mobile.js', 'js/sheet-local-session.js', 'js/sheets.js', 'js/sheet-format.js', 'js/sheet-autosave.js', 'js/storage.js',

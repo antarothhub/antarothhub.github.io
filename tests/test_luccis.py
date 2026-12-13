@@ -197,7 +197,7 @@ class LuccisSheetTest(unittest.TestCase):
             page.goto(self.sheet)
             page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
             self.assertTrue(page.evaluate("""async () => {
-                const name = (await caches.keys()).find(key => key.endsWith(':12'));
+                const name = (await caches.keys()).find(key => key.endsWith(':13'));
                 const cache = name && await caches.open(name);
                 const files = ['fichas/luccis.html', 'assets/art/luccis-astrum.webp', 'js/luccis-abilities.js'];
                 return !!cache && (await Promise.all(files.map(path =>
