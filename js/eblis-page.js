@@ -4,7 +4,7 @@ import { setupRecords } from './eblis-records.js';
 import { elementSnapshot, inspectEblisFile, normalizeEblis, previewEblis } from './eblis-import.js';
 import { derived, inventoryState } from './eblis-rules.js';
 import { display, el, find, numberOf, option, setValue, showMessage } from './eblis-dom.js';
-import { mobileDownload, setupMobileSheet, smallSheet } from './eblis-mobile.js';
+import { draftStatus, mobileDownload, saveLabel, setupMobileSheet, smallSheet } from './eblis-mobile.js';
 import { inventoryLoadNotice } from './sheet-inventory.js';
 
 function download(blob, name) {
@@ -20,8 +20,9 @@ export function mountEblis(initial, persistence, exportHTML) {
   let sheet = normalizeEblis(initial);
   let review;
   let historyRequest = 0;
+  let unscheduled = false;
   const dialog = find('review-dialog');
-  const prepared = mobileDownload(() => persistence.markExported?.());
+  const prepared = mobileDownload();
 
   function commit(change, { records = false, quiet = false } = {}) {
     const result = change(sheet);
@@ -29,8 +30,10 @@ export function mountEblis(initial, persistence, exportHTML) {
     if (!quiet) render(records);
     try {
       persistence.schedule(sheet);
+      unscheduled = false;
     } catch (error) {
-      showMessage('save-status', error.message);
+      unscheduled = true;
+      status({ state: 'error', message: error.message });
     }
     return result;
   }
@@ -85,17 +88,13 @@ export function mountEblis(initial, persistence, exportHTML) {
     }
   }
 
-  function status(state) {
+  function status(next) {
+    const state = draftStatus(next, persistence.pending() || unscheduled);
     showMessage('save-status', state.message);
     find('save-status').dataset.status = state.state;
     const quick = find('quick-save-status');
     quick.dataset.status = state.state;
-    quick.textContent = {
-      ready: 'Pronta', pending: 'Alterações pendentes', saving: 'Salvando…',
-      saved: 'Salvo', conflict: 'Conflito entre abas', error: 'Falha ao salvar', unavailable: 'Salvamento indisponível',
-      cloud: 'Salvo na nuvem', queued: 'Aguardando sincronização', 'cloud-conflict': 'Conflito de sincronização',
-    }[state.state] ?? '';
-    if (persistence.offline && state.state === 'saved') quick.textContent = 'Atualizado nesta sessão';
+    quick.textContent = saveLabel(state.state, persistence.offline);
     const mobileSave = find('mobile-save-indicator');
     mobileSave.dataset.status = state.state;
     mobileSave.textContent = quick.textContent;
@@ -148,7 +147,10 @@ export function mountEblis(initial, persistence, exportHTML) {
   }
 
   find('save-now').addEventListener('click', () => guarded('save-now', async () => {
-    persistence.schedule(sheet);
+    if (unscheduled) {
+      persistence.schedule(sheet);
+      unscheduled = false;
+    }
     await persistence.flush();
     await refreshHistory();
   }));
@@ -156,6 +158,7 @@ export function mountEblis(initial, persistence, exportHTML) {
     if (!persistence.reload || !window.confirm('Carregar a revisão salva e descartar o rascunho desta aba? Exporte o rascunho antes se precisar dele.')) return;
     const latest = await persistence.reload();
     sheet = normalizeEblis(latest?.data);
+    unscheduled = false;
     render(true);
     await refreshHistory();
   }));
@@ -165,6 +168,7 @@ export function mountEblis(initial, persistence, exportHTML) {
     if (!file) return;
     guarded('import-file', async () => {
       const next = await inspectEblisFile(file);
+      if (unscheduled) throw new Error('Salve ou exporte o rascunho antes de importar.');
       await persistence.flush();
       const revision = persistence.revision();
       showReview('Revisar importação', next, async () => {
@@ -176,6 +180,7 @@ export function mountEblis(initial, persistence, exportHTML) {
   find('restore').addEventListener('click', () => guarded('restore', async () => {
     const version = Number(find('history').value);
     if (!version) return;
+    if (unscheduled) throw new Error('Salve ou exporte o rascunho antes de recuperar outra revisão.');
     await persistence.flush();
     const revision = persistence.revision();
     const source = (await persistence.history()).find(candidate => candidate.revision === version);
@@ -187,7 +192,11 @@ export function mountEblis(initial, persistence, exportHTML) {
   }));
   find('confirm-review').addEventListener('click', () => guarded('confirm-review', async () => {
     if (!review) return;
+    if (unscheduled || (!persistence.offline && persistence.pending())) {
+      throw new Error('A ficha mudou durante a prévia. Salve ou exporte o rascunho.');
+    }
     await review();
+    unscheduled = false;
     dialog.close();
     review = null;
     render(true);
@@ -206,23 +215,34 @@ export function mountEblis(initial, persistence, exportHTML) {
     const json = kind === 'json';
     const name = json ? 'eblis-backup.json' : 'eblis-offline.html';
     const blob = json ? new Blob([snapshot], { type: 'application/json' }) : await exportHTML(snapshot);
+    const acknowledge = () => {
+      if (unscheduled || persistence.markExported?.(snapshot) === false) {
+        showMessage('archive-feedback', 'A ficha mudou desde a preparação. Exporte as alterações mais recentes.');
+      }
+    };
     if (smallSheet.matches) {
       showMessage('archive-feedback', persisted ? 'Arquivo pronto para baixar.' :
         'Rascunho pronto para baixar. A gravação local continua pendente.');
-      prepared.prepare(blob, name);
+      prepared.prepare(blob, name, acknowledge);
       return;
     }
     download(blob, name);
-    persistence.markExported?.();
+    acknowledge();
     if (!persisted) showMessage('archive-feedback', 'O rascunho desta aba foi exportado. A gravação local continua pendente.');
   }
 
   find('export-json').addEventListener('click', () => guarded('export-json', () => exportDraft('json')));
   find('export-html').addEventListener('click', () => guarded('export-html', () => exportDraft('html')));
   window.addEventListener('beforeunload', event => {
-    if (!persistence.pending()) return;
+    if (!persistence.pending() && !unscheduled) return;
     event.preventDefault();
     event.returnValue = '';
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && persistence.pending() && !unscheduled) {
+      Promise.resolve().then(() => persistence.flush()).catch(() => {});
+    }
   });
 
   render(true);
@@ -230,10 +250,12 @@ export function mountEblis(initial, persistence, exportHTML) {
   find('sheet-content').hidden = false;
   setupMobileSheet();
   refreshHistory();
+  status.hasUnscheduledDraft = () => unscheduled;
   status.replaceSheet = data => {
     // Uma resposta em trânsito nunca pode confirmar uma prévia de outra cópia.
     if (dialog.open) dialog.close();
     sheet = normalizeEblis(data);
+    unscheduled = false;
     render(true);
     refreshHistory();
   };

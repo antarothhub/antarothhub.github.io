@@ -10,7 +10,7 @@ export function createEblisPilot(cloud, options) {
 }
 
 export function createCharacterPilot(cloud, {
-  local, readLocal, replace, report, passwordPrompt = 'Entre com a senha da personagem.',
+  local, readLocal, replace, report, hasUnscheduledDraft = () => false, passwordPrompt = 'Entre com a senha da personagem.',
 }, characterId, createStore) {
   const ticketKey = 'antaroth.' + characterId + '.workspace';
   const logoutKey = 'antaroth.' + characterId + '.logout';
@@ -48,6 +48,18 @@ export function createCharacterPilot(cloud, {
   const feedback = message => {
     selector(gate.open ? 'auth-feedback' : 'feedback').textContent = message;
   };
+
+  const draftNotice = 'O rascunho continua nesta aba. Tente salvar novamente ou exporte o JSON em Arquivo antes de sair.';
+
+  async function flushDraft(persistence) {
+    if (hasUnscheduledDraft()) throw new Error(draftNotice);
+    try {
+      await persistence.flush();
+    } catch (error) {
+      throw new Error(error.message + ' ' + draftNotice, { cause: error });
+    }
+    if (hasUnscheduledDraft() || persistence.pending()) throw new Error(draftNotice);
+  }
 
   function refreshControls() {
     show('auth', !cloud.authenticated && !leaving);
@@ -111,7 +123,7 @@ export function createCharacterPilot(cloud, {
       onStatus: sessionStatus,
       onChange(record) {
         const field = document.activeElement;
-        if (document.querySelector('dialog[open]') ||
+        if (hasUnscheduledDraft() || document.querySelector('dialog[open]') ||
             (field?.matches('input:not([readonly]), textarea:not([readonly]), select') && !panel.contains(field))) {
           return false;
         }
@@ -156,14 +168,14 @@ export function createCharacterPilot(cloud, {
       feedback('Conta conectada.');
       return;
     }
-    await local.flush();
+    await flushDraft(local);
     const store = createStore(cloud.project, accountId);
     const [previous, origin] = await Promise.all([store.load(), readLocal()]);
     if (generation !== lifecycle) return;
     if (previous || !origin) {
       const state = previous ?? await store.attach(remote);
       if (generation !== lifecycle) return;
-      if (local.pending()) throw new Error('A ficha local mudou durante a conexão. Salve e tente novamente.');
+      if (hasUnscheduledDraft() || local.pending()) throw new Error(draftNotice);
       remember(cloud.project, accountId);
       gate.close();
       replace(start(accountId, state)?.data);
@@ -183,26 +195,27 @@ export function createCharacterPilot(cloud, {
     if (!choice) return;
     const accountId = linking?.accountId ?? session?.accountId;
     const target = session;
-    await (target?.persistence ?? local).flush();
+    await flushDraft(target?.persistence ?? local);
     const remote = await cloud.read(accountId);
     if (generation !== lifecycle) return;
     if (choice.type === 'link') {
       const origin = await readLocal();
       if (generation !== lifecycle) return;
-      if (!origin || local.pending() || origin.revision !== choice.revision || remote.revision !== choice.remote.revision) {
+      if (!origin || hasUnscheduledDraft() || local.pending() || origin.revision !== choice.revision || remote.revision !== choice.remote.revision) {
         await discover(accountId, generation);
         throw new Error('Uma das cópias mudou. Confira os dados atualizados antes de escolher.');
       }
       const state = await createStore(cloud.project, accountId)
         .attach(remote, keepLocal ? origin : null, origin.revision);
-      if (generation !== lifecycle || local.pending()) return;
+      if (generation !== lifecycle) return;
+      if (hasUnscheduledDraft() || local.pending()) throw new Error(draftNotice);
       remember(cloud.project, accountId);
       replace(start(accountId, state)?.data);
       feedback('Sincronização ativada.');
       await session.kick(true);
       return;
     }
-    if (!target || target.persistence.pending() || target.persistence.revision() !== choice.revision ||
+    if (!target || hasUnscheduledDraft() || target.persistence.pending() || target.persistence.revision() !== choice.revision ||
         remote.revision !== choice.remote.revision) {
       if (target) {
         const state = target.snapshot();
@@ -216,27 +229,29 @@ export function createCharacterPilot(cloud, {
   }
 
   async function signOut(notify = true) {
+    if (leaving) return;
     const generation = ++lifecycle;
     const prior = session;
     leaving = true;
-    remember(cloud.project, null);
-    linking = null;
-    compare(null);
-    versions = [];
-    renderHistory();
-    const revoke = cloud.signOut().then(() => null, error => error);
-    if (notify) {
-      try { localStorage.setItem(logoutKey, crypto.randomUUID()); } catch { /* Sem aviso a outras abas. */ }
-    }
     refreshControls();
     try {
-      if (prior) await prior.persistence.flush();
+      // Guarde o rascunho antes de desligar a conta ou substituir a cópia na tela.
+      if (prior) await flushDraft(prior.persistence);
       if (generation !== lifecycle) return;
       const origin = prior ? await local.reload() : null;
       if (generation !== lifecycle) return;
+      if (prior && (prior.persistence.pending() || hasUnscheduledDraft())) throw new Error(draftNotice);
+
+      remember(cloud.project, null);
+      linking = null;
+      compare(null);
+      versions = [];
+      renderHistory();
+      const revoke = cloud.signOut().then(() => null, error => error);
+      if (notify) {
+        try { localStorage.setItem(logoutKey, crypto.randomUUID()); } catch { /* Sem aviso a outras abas. */ }
+      }
       if (prior) {
-        await prior.persistence.flush();
-        if (generation !== lifecycle) return;
         prior.stop();
         session = null;
         replace(origin?.data);
@@ -284,7 +299,7 @@ export function createCharacterPilot(cloud, {
     const entry = versions.find(version => version.revision === Number(selector('history').value));
     const target = session;
     if (!entry || !target) return;
-    await target.persistence.flush();
+    await flushDraft(target.persistence);
     const expected = target.persistence.revision();
     const state = target.snapshot();
     if (state.conflict || state.rejected || state.queue.length) {
@@ -296,7 +311,8 @@ export function createCharacterPilot(cloud, {
       throw new Error('A ficha mudou na nuvem. Confira a versão atual antes de recuperar.');
     }
     if (!window.confirm('Recuperar a revisão ' + entry.revision + '? O estado atual permanece no histórico.')) return;
-    if (target !== session || target.persistence.pending()) return;
+    if (target !== session) return;
+    if (hasUnscheduledDraft() || target.persistence.pending()) throw new Error(draftNotice);
     const record = await target.restoreRemote(entry.data, expected);
     if (target === session) replace(record.data);
   }
@@ -334,7 +350,7 @@ export function createCharacterPilot(cloud, {
     selector('retry').addEventListener('click', () => action(async () => {
       if (!session) return discover(cloud.accountId, lifecycle);
       if (!cloud.authenticated) throw new Error('Entre novamente para retomar a sincronização.');
-      await session.persistence.flush();
+      await flushDraft(session.persistence);
       await session.kick(true);
       const state = session.snapshot();
       if (state.rejected && !state.conflict) {

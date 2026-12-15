@@ -13,6 +13,135 @@ A revisão de fidelidade resolveu os dois achados P2 de regras listados abaixo. 
 
 A mesma revisão restituiu os textos de Mártir e Escolhido e distinguiu a recarga de Invólucro da Dor do descanso longo. O teste de regras e projeção e os cenários focados de navegador passaram. Os demais achados técnicos e critérios de estabilidade seguem no estado desta auditoria.
 
+## Estabilização local · etapa 1 após a v14
+
+Base publicada informada: `7ca9a78`. A coluna de situação abaixo registra as correções locais. As seções históricas descrevem a versão examinada à época.
+
+| Achado | Situação nesta etapa |
+| --- | --- |
+| P1 · Exportação preparada antes da última edição | Corrigido. A ação de baixar ou compartilhar carrega o snapshot exato preparado. A sessão HTML só registra a exportação como atual se o snapshot for igual ao estado corrente, incluindo edições ainda pendentes. Um arquivo anterior permanece disponível e a edição nova mantém o aviso de saída. |
+| P2 · HTML de Luccis acima do limite de reimportação | Corrigido no escopo da etapa 1. O exportador incorpora cada módulo uma vez. A validação do snapshot mantém os limites existentes, verifica a identidade da ficha e lê somente o bloco inerte. Se a embalagem exceder o teto de HTML, o exportador informa o caminho pelo JSON antes de gerar um arquivo irrecuperável pelo Hub. |
+| P1 · A sexta ficha interrompe a consulta | Corrigido localmente. As assinaturas de leitura já publicadas retornam seus conjuntos de quatro ou cinco fichas. A assinatura nova filtra os IDs solicitados pela tela, usando a autorização de leitura existente. Uma linha fora do catálogo ativo deixa as cinco leituras atuais disponíveis. |
+| P2 · Divergência na leitura de marcadores de formato | Corrigido para a projeção. A Câmara identifica a ficha pelo ID autorizado e aplica o contrato de leitura de cada ficha, inclusive o validador versionado de Eblis também usado na sincronização. Campos extras aceitos pelos contratos anteriores continuam preservados. O servidor conserva a validação histórica, pois um bloqueio novo antes da checagem do UUID pode quebrar reenvios idempotentes e restauração. |
+
+A migração [de escopo do Observatório](../supabase/migrations/20261214120000_antaroth_observatory_projection_scope.sql) foi preparada para o ambiente descartável. Os contratos de escrita, RLS, vínculo e histórico permanecem os mesmos. A versão local usa cache v15 para atualizar o código offline. Nenhuma migração oficial ou publicação integra esta etapa.
+
+### Evidências da etapa
+
+- As regressões de backup em Chromium e WebKit confirmaram que baixar JSON ou HTML anterior mantém o aviso de saída e informa que há alterações mais recentes. A conclusão assíncrona de um compartilhamento reconhece o arquivo que iniciou aquela operação. O HTML de Luccis com dados próximos de 256 KiB e caracteres escapados foi reimportado com todos os campos, e arquivos acima de 4 MiB continuaram recusados. A abertura autônoma e a reexportação passaram com a rede bloqueada. [Download anterior e compartilhamento](../tests/test_mobile.py) · [Limites e recuperação](../tests/test_luccis.py)
+- A recuperação legada foi exercitada com um HTML de Luccis de 4.622.485 bytes, gerado a partir do commit publicado da v14. O importador manteve a recusa acima de 4 MiB. A cópia autônoma, aberta localmente, exportou JSON e a versão nova importou o documento com todos os campos intactos. Esse é o caminho de recuperação para HTMLs do Hub de origem conhecida que já excedam o teto do importador.
+- A regressão do Observatório abriu as cinco fichas no Chromium com uma sexta concessão sintética. Exercitou o fallback na base da v14 e a consulta por lista após a migração em PostgreSQL, Supabase Auth e PostgREST descartáveis. As chamadas anteriores retornaram quatro ou cinco fichas. A nova consulta recusou jogadores, anônimos e o papel de serviço. A comparação antes e depois confirmou documentos, titulares, históricos e concessões idênticos. [Teste](../tests/test_observatorio_scope.py)
+- Testes de compatibilidade da projeção e da API passaram em Node. Em ambiente descartável, a Nyara preservou uma habilidade personalizada, um marcador legado e campos extras ao gravar, reenviar, ler o histórico e restaurar a revisão original. [Projeção](../tests/observatorio-sheet-view.test.mjs) · [Gravação e restauração](../tests/test_document_compatibility.py)
+- As suítes focadas de persistência e sincronização passaram. Foram exercitados concorrência entre abas e sessões, expiração e renovação, resposta perdida após gravação, réplica idempotente, histórico, restauração, isolamento, quota e transações abortadas em ambiente descartável. [Testes de armazenamento](../tests/test_sheet_storage.py) · [Eblis](../tests/test_eblis_sync_browser.py) · [Sincronização compartilhada](../tests/test_nyara_sync_browser.py) · [API descartável](../tests/test_supabase_pilot.py)
+
+A próxima etapa pode retomar os demais itens P2 e P3 após o aceite da estabilização. Permanecem o fallback do worker diante de erros HTTP, o comportamento durante atualização parcial, os avisos e o foco da Câmara, a matriz de publicação, a transição de origens, o custo de consultas e as permissões efetivas hospedadas. A situação em que a quota impede persistir um rascunho antes de sair continua documentada. Fechar a página pode perder dados mantidos somente em memória após uma falha local.
+
+## Estabilização local · etapa 2
+
+Retomada em 14/12/2026, sobre a v14 e as correções locais da primeira etapa. Os seis objetivos estão concluídos no escopo local e têm evidências na tabela. Os achados originais continuam no relato histórico de v13.
+
+| Prioridade | Resultado local | Evidência |
+| --- | --- | --- |
+| Cache offline | O pacote v16 verifica a integridade dos recursos públicos antes de aceitar uma atualização. Uma geração completa continua servindo as abas existentes enquanto a nova aguarda. Uma publicação parcial com HTTP 200 e recurso de outra versão é recusada. Uma cópia já em cache também cobre HTTP 503 e 404. A ficha informa preparação, disponibilidade, espera ou falha de atualização. | Duas gerações, falha HTTP, recurso divergente, duas abas e reabertura mantendo o PV no IndexedDB. [Regressão](../tests/test_offline_release.py) |
+| Rascunhos e falhas de armazenamento | A ficha mantém o rascunho na aba, informa como tentar salvar de novo ou exportar e conserva a proteção de saída. Uma falha de gravação bloqueia a saída da conta antes que a ficha vinculada seja substituída. A exportação continua disponível. Nenhum armazenamento paralelo foi acrescentado. | Quota de gravação simulada, descarga JSON, retomada e persistência local nas cinco fichas. Conta fictícia da Nyara com falha na fila local, tentativa de sair, exportação e novo salvamento antes de sair. [Regressão](../tests/test_draft_protection.py) |
+| Estado de leitura do Observatório | Uma atualização da ficha aberta conserva a seção expandida, o foco e a posição de leitura relativas à seção ainda disponível. | Revisão simulada com atualização acima da seção lida. O teste confere expansão, foco e posição no diálogo. [Regressão](../tests/test_live_interfaces.py) |
+| Conexão das Comunicações | A consulta de Alice e a caixa do jogador mantêm as últimas mensagens durante falha e retiram o aviso quando uma consulta volta a funcionar. A conexão tem estado distinto do envio e da confirmação de leitura. | Falha inicial, perda após uma leitura bem-sucedida e recuperação, com histórico e composição preservados. [Regressão](../tests/test_live_interfaces.py) |
+| Salvamento mobile | As cinco fichas exibem o estado no painel fixo de combate. O estado acompanha a ficha ao navegar pelas seções e mantém o anúncio acessível sem duplicar a mensagem de Arquivo. | Indicador visível fora de Arquivo durante falha e nova gravação. [Regressão](../tests/test_draft_protection.py) |
+| Modos de publicação | Todos preservam a sincronização das cinco fichas. `vigilancia` habilita a leitura das cinco fichas concedidas. `comunicacoes` acrescenta mensagens. Cada modo tem uma identidade de cache própria. | Testes do pacote e Câmara em ambos os modos com Auth/PostgREST descartáveis, usando o fallback e a migração da primeira etapa. [Pacote](../tests/test_site_publico.py) · [Câmara](../tests/test_observatorio_scope.py) |
+
+A proteção de rascunho depende de manter a aba aberta até concluir a gravação ou exportar o arquivo. Se o sistema encerrar o navegador enquanto o armazenamento estiver indisponível, os dados que existirem apenas em memória podem se perder. A proteção local da geração passa a valer quando o worker v16 assume. A primeira visita e as abas ainda controladas por um worker anterior seguem o comportamento daquela versão. A leitura e o envio de mensagens continuam dependendo de conexão e sessão autorizada.
+
+### Pendências de desempenho
+
+- Reduzir o volume de consultas do Observatório em função da revisão e paginar Comunicações. Medir tempo, tráfego e uso de memória com histórico e fichas representativos.
+
+### Pendências de infraestrutura
+
+- Atualizar as Actions que ainda declaram Node 20 e validar o artefato sem publicação.
+- Conferir as ACLs efetivas hospedadas pelo procedimento autorizado e acompanhar a transição do domínio legado por dispositivo. A migração da primeira etapa segue apenas local.
+
+### Pendências de manutenção
+
+- Documentar o roteiro de extensão do catálogo e os limites de compatibilidade entre clientes, versões e origens.
+- Completar a validação em aparelhos físicos e com leitores de tela. A harmonização cromática e as decisões de mecânica já registradas seguem em etapas próprias.
+
+## Estabilização local · etapa 3
+
+Retomada em 14/12/2026 sobre a v16 local. Os achados de v13 e as evidências das etapas anteriores permanecem no relatório. As medições abaixo usam dados fictícios, Chromium via Nix, PostgreSQL, Supabase Auth e PostgREST em loopback.
+
+### Desempenho
+
+**Observatório.** A Câmara envia as revisões que já tem em memória. Cada ciclo revalida a sessão e as concessões. O servidor retorna metadados nas revisões conhecidas e o documento nas demais. Uma concessão revogada retira a ficha da lista e fecha sua consulta aberta. As assinaturas anteriores continuam disponíveis e o cliente usa fallback quando a nova assinatura não existe. [SQL](../supabase/migrations/20261214121000_antaroth_observatory_document_revisions.sql) · [Regressão comparativa](../tests/test_observatorio_revisions.py)
+
+| Ciclo com cinco fichas fictícias de cerca de 24 KiB cada | Corpo JSON v16 → etapa 3 | Projeções v16 → etapa 3 |
+| --- | ---: | ---: |
+| Primeira leitura | 127.289 → 127.379 B | 5 → 5 |
+| Nenhuma revisão mudou | 127.289 → 704 B | 5 → 0 |
+| Uma ficha mudou | 127.289 → 26.021 B | 5 → 1 |
+
+Uma consulta é feita a cada 16 s em regime periódico com a Câmara visível nas duas versões (3,75 por minuto), além dos eventos de abertura e retomada. A medição de DOM contou uma reconstrução do resumo antes e zero depois num ciclo sem mudança. Uma nova revisão manteve uma reconstrução do resumo e uma atualização do diálogo aberto. A redução de volume é de 99,4% sem mudanças e 79,6% com uma ficha alterada. A consulta interna no banco ainda percorre as fichas autorizadas.
+
+**Comunicações.** A caixa aberta e o histórico de Alice exibem 20 mensagens por página, com as fixadas primeiro. Com a caixa fechada, chega apenas o estado de não lidas. No histórico de Alice, a mesma resposta traz os destinatários atuais. A consulta periódica de uma página ou de seus indicadores retorna apenas uma marca quando o conteúdo é igual. Os recibos continuam explícitos, e uma consulta da ficha permanece restrita ao destinatário autenticado. O cliente usa as consultas antigas quando as novas não estão disponíveis. [SQL](../supabase/migrations/20261214122000_antaroth_comms_pagination.sql) · [Regressão comparativa](../tests/test_comunicacoes_paginacao.py)
+
+| 120 mensagens coletivas com três recibos e uma mensagem privada | Primeira carga v16 → etapa 3 | Ciclo estável v16 → etapa 3 | RPCs em 120 s v16 → etapa 3 |
+| --- | ---: | ---: | ---: |
+| Histórico de Alice aberto | 76.777 → 12.547 B | 76.777 → 62 B | 28 → 4 |
+| Caixa do jogador aberta | 60.969 → 10.324 B | 60.969 → 62 B | 15 → 4 |
+| Caixa do jogador fechada | 60.969 → 150 B | 60.969 → 62 B | 15 → 4 |
+
+O cenário de 120 s inclui a consulta inicial e o polling da aba visível, sem eventos manuais. O intervalo passou de 9 s em Alice e 8 s nas fichas para 30 s. Abrir, voltar à rede e retornar à aba mantêm a consulta imediata. Uma nova mensagem ou fixação pode deslocar a posição das mensagens entre páginas. A página em uso é recalculada na próxima consulta. O banco calcula a marca sobre a página autorizada a cada consulta.
+
+Na primeira renderização, a lista passou de 121 entradas para 20 em Alice e de 120 para 20 no jogador. Um ciclo sem alteração continua sem reconstruir a lista. No Chromium, a página mudou com uma substituição da lista por navegação ou mudança visível no histórico. A regressão de desktop e 320 px exercitou teclado, foco nos limites da paginação, toque, fixação, recibos, contagem de todas as páginas e descarte da caixa em memória quando o servidor revoga o acesso. [Teste de navegador](../tests/test_comunicacoes_paginacao_browser.py)
+
+Os valores comparam o corpo HTTP antes de compressão e excluem cabeçalhos, autenticação, chamadas de escrita e eventos extras. As reduções indicam menor exposição à quota de tráfego, sem equivaler ao consumo faturado. O plano gratuito anuncia 5 GB de saída, 5 GB de saída em cache e 500 MB de banco. A medição local não estima o consumo hospedado. [Plano gratuito do Supabase](https://supabase.com/pricing)
+
+### Infraestrutura e manutenção
+
+- **P2 · Node 20 e cobertura do workflow.** As Actions estão fixadas por SHA de versões oficiais. O checkout, o setup e o deploy usam Node 24. O upload para Pages chama a versão oficial de upload de artefato que usa Node 24. O job de pacote roda as suítes Node de regras e contratos antes dos testes dos três modos. As permissões seguem `contents: read` e, somente no job de publicar, `pages: write` e `id-token: write`. O pacote continua com a lista pública existente e o manifesto associa os arquivos ao cache v16. [Workflow](../.github/workflows/pages.yml) · [Node 20 nos runners](https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/)
+- **ACLs e migrações.** O inventário SQL somente leitura registra as versões, assinaturas, permissões efetivas, papéis e políticas sem ler documentos ou mensagens. O inventário passou em base descartável antes e após a sequência. As permissões anteriores foram preservadas e as quatro novas assinaturas públicas são executáveis somente por `authenticated` entre os papéis da API, sem direito de delegação. A preparação mantém as migrações registradas intactas e separa, em ordem, escopo da Câmara, leitura por revisão e paginação. A conferência no projeto oficial e o registro das três novas versões dependem de uma operação autorizada. [Inventário SQL](verificar-permissoes-supabase.sql) · [Ordem e critérios](operacao-supabase.md)
+- **P3 · Documentação operacional.** Os contratos legados, as cinco fichas da publicação e a demonstração com três contas foram explicitados. O roteiro de extensão registra as etapas futuras para Nacht. O roteiro de desativação do endereço antigo depende da confirmação de filas e backups por pessoa, dispositivo e perfil, com opção de reabrir a mesma origem se houver pendência. [Observatório](observatorio-acesso.md) · [Comunicações](observatorio-comunicacoes.md) · [Extensão](extensao-ficha.md) · [Encerramento do legado](migracao-endereco.md)
+
+### Verificações locais
+
+- 63 testes Node de regras, projeção e contratos. Os dois casos novos cobrem a escolha de assinaturas anteriores somente quando a nova está ausente e preservam a recusa de acesso. [Contratos](../tests/eblis-cloud-api.test.mjs)
+- 12 testes focados de integração e navegador, incluindo sexta concessão sintética, preservação das cinco fichas, sessão revogada, concorrência da interface com a atualização, recibos, acesso e cache sob falha HTTP ou geração incompleta. [Escopo da Câmara](../tests/test_observatorio_scope.py) · [Atualizações da interface](../tests/test_live_interfaces.py) · [Cache](../tests/test_offline_release.py)
+- Dois testes de empacotamento verificaram os três modos e a prévia isolada. A composição do pacote e a geração do manifesto foram verificadas localmente. [Pacote público](../tests/test_site_publico.py)
+
+### Limitações para a validação final
+
+- A primeira execução do workflow atualizado no runner hospedado e a conferência das permissões no banco oficial ainda dependem de autorização. As medições são locais, com fichas e mensagens fictícias.
+- A transição do domínio depende da confirmação de que nenhum perfil dos jogadores guarda edição pendente. O endereço legado permanece ativo.
+- Faltam testes em Chrome Android e Safari iOS físicos, leitor de tela, retorno da suspensão e troca de versão sob rede oscilante. A harmonização da roda e as arbitragens da mestra continuam em etapas próprias. [Validações físicas](extensao-ficha.md#validações-que-exigem-pessoas-ou-dispositivos) · [Arbitragens](#questões-que-dependem-da-mestra)
+
+## Encerramento técnico · candidata v16 · 15/12/2026
+
+A candidata reúne a revisão de fidelidade da v14 e as três etapas da estabilização. Os relatos abaixo conservam a evidência original da v13. Em 15/12, a `main` oficial continuava em `7ca9a78`.
+
+| Situação | Resultado consolidado |
+| --- | --- |
+| Resolvido na v14 | Redação oficial, limite dos Dados de Névoa e descrições de Espelho d’Água e Derrubar. Os critérios de mesa seguem nas pendências de regras. |
+| Resolvido na etapa 1 | A exportação reconhece o snapshot efetivamente baixado. HTMLs válidos próximos do limite têm reimportação testada, com recuperação por JSON para HTMLs antigos acima do teto. A Câmara aceita as fichas atuais diante de uma sexta concessão sintética. A projeção segue os formatos por personagem. O contrato de escrita preserva revisões, campos de extensão e a habilidade personalizada da Nyara. |
+| Resolvido na etapa 2 | Cache diante de erros HTTP e atualização parcial, proteção de rascunhos com falha de gravação e saída de conta, indicador móvel de salvamento, foco e posição da Câmara, recuperação da conexão em Comunicações e consistência dos três modos de publicação. |
+| Resolvido na etapa 3 | Leitura da Câmara por revisão, paginação das Comunicações e atualização condicional, fluxo de validação automatizada no Node 24, instruções da Câmara, procedimentos de migração, recuperação, transição de origens e extensão do catálogo. |
+| Conferido no encerramento | Catálogo oficial em transação somente leitura, RLS e ACLs efetivas, exclusão do esquema privado na Data API e cadastro público e anônimo desativados. Histórico de 11 versões com três pendentes, em ordem conhecida. A última migração passou em PostgreSQL 17.12 com executor não superusuário e associação de papel equivalente à oficial. [Conferência oficial](operacao-supabase.md#conferência-oficial-de-15122026) |
+
+### Evidência integrada
+
+- Passaram 63 testes Node, 74 testes Python na bateria integrada com Chromium e serviços descartáveis, 13 cenários adicionais em WebKit emulado, uma regressão de permissões do executor em PostgreSQL 17.12 e três testes do hook do Maestro. A bateria inclui as cinco fichas, Observatório, Comunicações, cache, formatos de backup e os três modos de publicação.
+- A primeira bateria detectou dois pressupostos nos testes. O teste de Luccis esperava a confirmação remota antes do intervalo novo de consulta. Passou a exercitar a atualização imediata ao voltar à Câmara. O servidor do teste offline usava `Last-Modified` com resolução de segundos e podia devolver o worker anterior para duas gerações gravadas no mesmo segundo. A fixture passou a servir o worker atual nesse cenário. A bateria integrada foi repetida com aprovação.
+- Os três modos geraram 97 arquivos cada. Em `comunicacoes`, o pacote tem 1.270.847 bytes sem compressão, com as cinco fichas e o manifesto da geração v16. A inspeção da lista pública confirmou a exclusão da arte descartada, SQL, testes e documentação interna. [Pacote público](../tests/test_site_publico.py)
+
+- A bateria de sincronização e histórico exerceu edição concorrente, falhas de rede e de armazenamento, reenvio idempotente, sessão expirada, recusa ao acesso cruzado e recuperação. Em Nyara, gravou, reexecutou e restaurou um documento fictício com habilidade personalizada, marcador legado e extensão desconhecida. [Contrato da Nyara](../tests/test_document_compatibility.py) · [Concorrência e recuperação](../tests/test_supabase_pilot.py) · [Fila no navegador](../tests/test_nyara_sync_browser.py)
+- No ensaio de transição com PostgreSQL 17.12, as assinaturas antigas de quatro e cinco fichas e as chamadas completas de Comunicações permaneceram válidas em cada parada, da base v14 até a terceira migração. A leitura nova por revisão e a caixa paginada foram conferidas após suas versões. Permaneceram iguais documentos, revisões, titularidades, concessões, contas fictícias, mensagens e recibos. O cliente atual exercitou o fallback em base anterior, e a regressão da sexta ficha exercitou o catálogo expandido. [Escopo](../tests/test_observatorio_scope.py) · [Leitura por revisão](../tests/test_observatorio_revisions.py) · [Paginação e executor](../tests/test_comunicacoes_paginacao.py)
+- Um backup lógico da base fictícia anterior às três migrações foi restaurado em outro cluster PostgreSQL 17.12 com os papéis já provisionados. Compararam-se contagem e assinatura de dez relações, incluindo documentos, histórico, titularidades, concessões, comunicações, contas e identidades de teste e o registro de migrações. Essa evidência cobre o ensaio descartável. A confirmação de uma cópia oficial recuperável permanece no roteiro de implantação. [Backup e recuperação](publicacao-estabilizacao.md#2-verificar-backups-e-a-recuperação)
+
+### Pendências e decisão
+
+- **Antes de implantar.** O operador deve confirmar um backup oficial recuperável, conferir o plano de migrações com a sessão administrativa adequada, verificar o catálogo após a aplicação e confirmar a execução do Pages no SHA aprovado. O ensaio passou sem impedimento técnico conhecido no código da candidata. A implantação oficial permanece condicionada a esse procedimento. [Roteiro manual](publicacao-estabilizacao.md)
+- **Verificação humana.** Validar aparelhos físicos, leitor de tela, teclado virtual, suspensão e rede oscilante. A remoção do legado permanece condicionada à verificação com os jogadores de filas, revisões locais e backups por perfil e dispositivo. HTMLs previamente exportados preservam as regras da sua época. [Roteiro de transição](migracao-endereco.md#3-encerrar-a-transição)
+- **Decisões de produto e mesa.** A paleta da roda segue em pauta própria. Permanecem as [questões da mestra](#questões-que-dependem-da-mestra) e a decisão de endurecimento sobre revogação imediata de JWT de jogador e confirmação coletiva durante troca administrativa de titular. A Câmara e Comunicações já validam sessão vigente. O histórico de mensagens segue privado.
+- **Limites de cobertura.** Os resultados cobrem as revisões e combinações do ensaio. Falta medir custo e latência com uso hospedado, exercitar uma atualização de worker com fila autenticada pendente num aparelho físico e testar encerramento pelo sistema móvel enquanto o único rascunho está em memória. Nenhuma ficha nova é pré-requisito para verificar esses cenários. [Critérios do Maestro](maestro.md#auditoria-e-aceite-de-fichas)
+
 ## Resumo executivo
 
 A v13 está publicada e os fluxos principais funcionaram em ambiente descartável. A auditoria encontrou problemas que os testes de fluxo feliz não detectam, entre eles o risco de perder uma edição após baixar uma versão anterior do HTML, a incompatibilidade prevista da Câmara do Observatório com uma sexta ficha, o uso simultâneo de regras divergentes entre as duas origens e a indisponibilidade de uma ficha já armazenada quando o servidor responde com erro HTTP para um módulo.
@@ -170,4 +299,4 @@ O catálogo compartilhado contém 24 perícias em ordem alfabética. A capacidad
 
 O Hub pode ser considerado estável para começar Nacht quando os P1 acima tiverem regressões reproduzíveis aprovadas, os dados das cinco fichas sobreviverem a atualização, concorrência e restauração nas fixtures, a Câmara e as Comunicações preservarem projeção e isolamento com a sexta ficha simulada e as pendências de regras aplicáveis a Nacht estiverem documentadas com a mestra. A decisão deve ter evidências de plano de reversão, compatibilidade com clientes antigos e publicação validada sem sobrescrever dados. P2 aceitos devem ter responsável e teste previsto.
 
-A auditoria deixou a produção e o código funcional intactos. Apenas este relatório foi acrescentado à árvore de trabalho.
+Durante a auditoria original da v13, a produção e o código funcional ficaram intactos. As mudanças locais posteriores constam nas seções de estabilização no início deste relatório.

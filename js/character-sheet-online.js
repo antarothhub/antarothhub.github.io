@@ -1,3 +1,4 @@
+import { prepareOffline } from './offline-readiness.js';
 import { buildCharacterOfflineHTML } from './eblis-export.js';
 import { openLocalSheet } from './sheet-local-session.js';
 import { serializeSheetSnapshot } from './sheet-format.js';
@@ -25,6 +26,7 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
       });
       pilot = createCharacterPilot(cloud, {
         local, readLocal: () => loadSheet(id), replace: data => report.replaceSheet(data), report: status => report(status),
+        hasUnscheduledDraft: () => report.hasUnscheduledDraft?.() === true,
       }, id, (project, accountId) => createCharacterSyncStore(project, accountId, id, normalize));
       cached = await pilot.restoreVisit();
     } catch (error) {
@@ -54,11 +56,7 @@ export async function openCharacterSheet({ id, normalize, validate, mount, cloud
     });
   }
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register(new URL('eblis-offline-worker.js', root)).catch(() => {
-      // A edição e o salvamento local continuam disponíveis na aba atual.
-    });
-  }
+  void prepareOffline(root);
   try {
     if ((await getPreference('reduceMotion')) === true) document.documentElement.dataset.motion = 'reduced';
   } catch {

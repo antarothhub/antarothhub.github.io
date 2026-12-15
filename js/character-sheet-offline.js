@@ -1,4 +1,4 @@
-import { parseSheetBackup } from './sheet-format.js';
+import { parseSheetBackup, serializeSheetSnapshot, sheetSchemaVersion } from './sheet-format.js';
 
 export async function openOfflineCharacterSheet(id, normalize, mount) {
   const data = document.querySelector('#embedded-data');
@@ -40,7 +40,13 @@ export async function openOfflineCharacterSheet(id, normalize, mount) {
       report({ state: 'pending', message: 'Alteração pendente nesta sessão offline.' });
     },
     flush, pending: () => Boolean(pending) || !exported,
-    revision: () => revision, history: () => versions, markExported: () => { exported = true; },
+    revision: () => revision, history: () => versions,
+    markExported(snapshot) {
+      const record = flush();
+      if (serializeSheetSnapshot({ characterId: id, schemaVersion: sheetSchemaVersion, data: record.data }) !== snapshot) return false;
+      exported = true;
+      return true;
+    },
     import: save,
     restore(version, expected) {
       const record = versions.find(item => item.revision === version);

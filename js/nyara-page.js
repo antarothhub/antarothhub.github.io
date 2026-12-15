@@ -1,5 +1,5 @@
 import { button, display, el, find, inputField, numberOf, replaceContents, setValue, showMessage } from './eblis-dom.js';
-import { setupMobileSheet } from './eblis-mobile.js';
+import { draftStatus, saveLabel, setupMobileSheet, smallSheet } from './eblis-mobile.js';
 import { setupNyaraArchive } from './nyara-archive.js';
 import { assertInventoryChange, attributes, generalStats, metricLabels, normalizeNyara, recordLabels, skills, skillState } from './nyara-rules.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
@@ -29,6 +29,10 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
   let edited;
   let fields;
   let unscheduled = false;
+  const mobileSave = el('p', '', 'mobile-save');
+  mobileSave.id = 'mobile-save-indicator';
+  mobileSave.setAttribute('aria-hidden', 'true');
+  find('combat-pinned').prepend(mobileSave);
   const skillControls = new Map();
   const skillDialog = find('skill-adjustments');
   const skillPicker = find('adjusted-skill');
@@ -293,16 +297,21 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
     refreshHistory();
   }
 
-  function report(status) {
+  function report(next) {
+    const status = draftStatus(next, persistence.pending() || unscheduled);
     find('save-status').textContent = status.message;
-    find('mobile-live-status').textContent = status.message;
-    if (status.state === 'conflict') find('load-latest').hidden = false;
+    mobileSave.dataset.status = status.state;
+    mobileSave.textContent = saveLabel(status.state, persistence.offline);
+    find('mobile-live-status').textContent = smallSheet.matches && find('arquivo').hidden ? status.message : '';
+    if (persistence.reload && ['conflict', 'unavailable'].includes(status.state)) find('load-latest').hidden = false;
     if (['saved', 'cloud', 'queued'].includes(status.state)) {
       find('load-latest').hidden = true;
       refreshHistory();
     }
   }
-  const refreshHistory = setupNyaraArchive(persistence, () => data, replace, buildOffline, { id, normalize, legacy });
+  const refreshHistory = setupNyaraArchive(persistence, () => data, replace, buildOffline, {
+    id, normalize, legacy, hasUnscheduledDraft: () => unscheduled, retryDraft: save,
+  });
   const renderClass = setupClass?.({
     read: () => data, skillControls,
     commit(change) {
@@ -315,6 +324,7 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
       return result;
     },
   });
+  report.hasUnscheduledDraft = () => unscheduled;
   report.replaceSheet = replace;
   setupMobileSheet(panes);
   replace(data);
@@ -324,7 +334,7 @@ export function mountCharacterSheet(initial, persistence, buildOffline, {
     event.returnValue = '';
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) Promise.resolve().then(() => persistence.flush()).catch(() => {});
+    if (document.hidden && persistence.pending() && !unscheduled) Promise.resolve().then(() => persistence.flush()).catch(() => {});
   });
   return report;
 }

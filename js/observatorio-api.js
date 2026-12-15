@@ -24,6 +24,9 @@ export function createWatchApi({ url, publishableKey, becky }, fetcher = fetch) 
   }
   if (!publicKey) throw new Error('A chave precisa ser pública.');
   const endpoint = server.href.replace(/\/$/, '');
+  const sheetPath = '/rest/v1/rpc/antaroth_observe_sheets';
+  let conditionalRead = true;
+  let scopedRead = true;
 
   async function post(path, body, session, signal, keepalive = false) {
     const controller = new AbortController();
@@ -41,7 +44,8 @@ export function createWatchApi({ url, publishableKey, becky }, fetcher = fetch) 
       if (!response.ok) {
         const error = await response.json().catch(() => null);
         const expected = ['COMMS_AUDIENCE_CHANGED', 'COMMS_RECIPIENT_UNAVAILABLE'];
-        const code = expected.includes(error?.message) ? error.message : undefined;
+        const code = expected.includes(error?.message) ? error.message
+          : (path === sheetPath || path.endsWith('/antaroth_comms_history_page')) && response.status === 404 && error?.code === 'PGRST202' ? error.code : undefined;
         throw new WatchError(response.status, 'O servidor recusou a operação.', code);
       }
       if (response.status !== 204) return await response.json();
@@ -70,12 +74,29 @@ export function createWatchApi({ url, publishableKey, becky }, fetcher = fetch) 
     async refresh(session, signal) {
       return sessionOf(await post('/auth/v1/token?grant_type=refresh_token', { refresh_token: session.refresh }, null, signal), session);
     },
-    read(session, signal) {
-      return post('/rest/v1/rpc/antaroth_observe_sheets', becky === true ? { p_include_becky: true } : {}, session, signal);
+    async read(session, signal, characterIds, knownRevisions = {}) {
+      if (conditionalRead && characterIds) {
+        try {
+          return await post(sheetPath, { p_character_ids: characterIds, p_known_revisions: knownRevisions }, session, signal);
+        } catch (error) {
+          if (error.code !== 'PGRST202') throw error;
+          conditionalRead = false;
+        }
+      }
+      if (scopedRead && characterIds) {
+        try {
+          return await post(sheetPath, { p_character_ids: characterIds }, session, signal);
+        } catch (error) {
+          if (error.code !== 'PGRST202') throw error;
+          // A versão anterior do banco ainda atende aos clientes durante a transição.
+          scopedRead = false;
+        }
+      }
+      return post(sheetPath, becky === true ? { p_include_becky: true } : {}, session, signal);
     },
     comms(operation, body, session, signal) {
       const endpoints = {
-        audience: 'antaroth_comms_audience', history: 'antaroth_comms_history',
+        audience: 'antaroth_comms_audience', history: 'antaroth_comms_history', historyPage: 'antaroth_comms_history_page',
         send: 'antaroth_comms_send', pin: 'antaroth_comms_pin',
       };
       if (!Object.hasOwn(endpoints, operation)) throw new Error('Operação desconhecida.');

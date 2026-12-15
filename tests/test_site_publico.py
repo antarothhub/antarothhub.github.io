@@ -1,13 +1,16 @@
+from hashlib import sha256
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from site_publico import PLAYERS, ROOT, prepare_release
+from site_publico import PLAYERS, ROOT, prepare_local_preview, prepare_release
 
 
 class SitePublicoTest(unittest.TestCase):
-    def test_release_modes_keep_experiments_out_and_player_configs_intact(self):
+    def test_release_modes_preserve_sync_and_explicitly_toggle_observatory_and_communications(self):
         with TemporaryDirectory() as directory:
+            generations = set()
             for mode in ("fichas", "vigilancia", "comunicacoes"):
                 with self.subTest(mode=mode):
                     site = Path(directory) / mode / "antaroth-hub"
@@ -26,12 +29,15 @@ class SitePublicoTest(unittest.TestCase):
                     self.assertEqual("communications: true" in config, mode == "comunicacoes")
                     roster = (site / "data/characters.js").read_text()
                     worker = (site / "eblis-offline-worker.js").read_text()
+                    manifest = json.loads(next(line for line in worker.splitlines()
+                                               if line.startswith("const manifest = "))[len("const manifest = "):-1])
+                    self.assertNotIn(manifest["id"], generations)
+                    generations.add(manifest["id"])
+                    mode_config = site / "observatorio/camara/config.js"
+                    self.assertEqual(manifest["hashes"]["observatorio/camara/config.js"], sha256(mode_config.read_bytes()).hexdigest())
+                    self.assertIn("observatorio/", manifest["hashes"])
                     for character in ("luccis", "becky"):
-                        player_config = (site / f"js/{character}-cloud-config.js").read_text()
-                        self.assertEqual(f"{character}CloudConfig = null" in player_config, mode != "comunicacoes")
-                        self.assertEqual("communications: true" in player_config, mode == "comunicacoes")
-                        self.assertEqual(f"{character}: true" in config, mode == "comunicacoes")
-                        self.assertIn(f"sheetUrl: './fichas/{character}.html'", roster)
+                        self.assertEqual(f"{character}: true" in config, mode != "fichas")
                     for path in ("fichas/luccis.html", "assets/art/luccis-astrum.webp", "js/luccis-abilities.js",
                                  "fichas/becky.html", "assets/art/becky-vigilia.webp", "css/becky.css",
                                  "js/becky-page.js", "js/becky-online.js", "js/becky-offline.js", "js/becky-rules.js",
@@ -43,11 +49,20 @@ class SitePublicoTest(unittest.TestCase):
                     for character in PLAYERS:
                         path = Path(f"js/{character}-cloud-config.js")
                         published = (site / path).read_text()
-                        if mode == "comunicacoes":
-                            self.assertIn("communications: true", published)
-                        else:
-                            self.assertEqual(published, (ROOT / path).read_text())
+                        self.assertNotIn(f"{character}CloudConfig = null", published)
+                        self.assertEqual("communications: true" in published, mode == "comunicacoes")
+                        self.assertIn(f"sheetUrl: './fichas/{character}.html'", roster)
                         self.assertTrue((site / f"fichas/{character}.html").is_file())
+
+    def test_local_preview_leaves_all_remote_services_disabled(self):
+        with TemporaryDirectory() as directory:
+            site = Path(directory) / "site"
+            prepare_local_preview(site)
+            for character in PLAYERS:
+                config = (site / "js" / f"{character}-cloud-config.js").read_text()
+                self.assertIn(f"{character}CloudConfig = null", config)
+            self.assertIn("observerConfig = null", (site / "observatorio/camara/config.js").read_text())
+
 
 
 if __name__ == "__main__":

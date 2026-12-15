@@ -19,6 +19,24 @@ O Maestro é o papel do agente principal do Codex no Antaroth Hub. O [AGENTS.md]
 
 Consulte a versão vigente da fonte e preserve a redação original das descrições de habilidades, inclusive nomes, termos e condições de uso. Ajustes de formatação podem melhorar a leitura sem alterar o significado. Mantenha instruções da interface e resultados calculados separados. Quando uma passagem admitir mais de uma aplicação mecânica, documente a pendência para Alice e preserve os dados e os controles vigentes. [Skill antaroth-rules](../.agents/skills/antaroth-rules/SKILL.md)
 
+## Auditoria e aceite de fichas
+
+1. Registre a revisão de referência, a origem servida, as versões de formato e cache, os modos de publicação e a última migração confirmada. Vincule cada achado histórico à correção ou pendência atual. Indique a evidência, o ambiente, o risco residual e o responsável pela confirmação.
+2. Use cópias fictícias em perfis, origens e bases descartáveis para falhas, escrita, conflitos e recuperação. Confira as permissões oficiais por catálogo em sessão efetivamente somente leitura. Restrinja a verificação hospedada ao escopo autorizado.
+3. Para aceitar uma ficha nova, exija a matriz de qualidade abaixo. Rode regressões pelo ponto de entrada real da ficha e pelos contratos compartilhados. Cubra as fichas em uso quando a mudança atingir código, pacote ou migração compartilhados. [Matriz de verificação](../.agents/skills/antaroth-quality/references/verificacao.md)
+4. Para preparar uma publicação, fixe o commit candidato e gere os modos aplicáveis. Exija evidência de backup recuperável, ordem de migração, compatibilidade em transição e reversão. Registre aceites pendentes e quem opera o banco e o Pages. Separe a autorização de publicação da autorização de escrita no banco. [Roteiro da candidata](publicacao-estabilizacao.md)
+
+| Área | Critério de aceite |
+| --- | --- |
+| Regras e conteúdo | Classe e exceções confirmadas nas fontes autorizadas, descrições originais da mestra e controles separados da redação oficial. Preserve valores, identificadores, campos desconhecidos e habilidades personalizadas das fichas anteriores. Registre arbitragens antes de automatizar. |
+| Persistência e recuperação | Criação, reabertura, exportação JSON e HTML autônomo, leitura de versões anteriores, importação com prévia e histórico. Exercite conflito entre revisões ou origens, reenvio idempotente, quota, perda de rede e recuperação do rascunho. |
+| Autorização e compatibilidade | Teste titular, outra conta, visitante, mestra e sessão revogada na fixture. Compare cliente publicado e candidato antes, durante e depois das migrações relevantes. Preserve vínculos, revisões e alcance das permissões. Confira o catálogo oficial antes da operação e depois de cada mudança autorizada. |
+| Navegação e acessibilidade | Valide por HTTP na raiz e sob o prefixo, em desktop e nas larguras mobile da matriz. Exercite toque, teclado, foco e movimento reduzido. Registre evidências de dispositivos físicos e leitor de tela quando o aceite depender deles. |
+| Superfícies e pacote | Verifique roda, ficha, Câmara, Comunicações, modos publicados e cache entre versões quando afetados. Mantenha as superfícies privadas fora do artefato. Teste instalação incompleta, reabertura offline e preservação de dados. |
+| Operação | Registre como recuperar ou reverter uma mudança, quem decide cada pendência e quais achados impedem a publicação. Uma versão de teste aprovada em fixture pode seguir para avaliação local enquanto o aceite oficial estiver pendente. |
+
+A perda de dados, uma violação de isolamento reproduzida, um contrato incompatível ou uma ACL oficial divergente bloqueiam a liberação até tratamento e nova verificação. Uma lacuna de regras permanece identificada com a mestra. Uma lacuna de ambiente físico fica registrada no parecer, com o dispositivo e o cenário esperados.
+
 ## Escolher especialistas
 
 | Agente | Quando convocar | Evidência esperada |

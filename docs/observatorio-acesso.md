@@ -1,6 +1,6 @@
 # Acesso de leitura ao Observatório
 
-A Câmara usa o Supabase Auth por senha com o identificador interno `alice@antaroth.invalid`. A conta oficial ainda precisa ser criada. O identificador público serve para a entrada e a autorização é definida pelo UUID da conta no banco.
+A Câmara usa o Supabase Auth por senha com o identificador interno `alice@antaroth.invalid`. O identificador público serve para a entrada e a autorização é definida pelo UUID da conta no banco. O procedimento de vínculo abaixo é uma referência para instalações novas ou alterações autorizadas. A verificação do estado oficial usa o inventário somente leitura.
 
 ## Contrato de acesso
 
@@ -8,7 +8,9 @@ A migração `20261204120000_antaroth_observatory_readonly.sql` cria uma configu
 
 A RPC pública é `SECURITY INVOKER` e só aceita o papel `authenticated`. Uma função privada projeta as colunas da ficha atual usando um papel interno sem login, sem escrita e sujeito a RLS. O filtro usa a concessão por ficha e o vínculo remoto habilitado. Outro helper privado valida a identidade, a sessão vigente e a separação da titularidade. Um usuário sem permissão recebe recusa mesmo que envie uma requisição válida direto à Data API. A RPC devolve apenas identificador do personagem, documento atual, revisão, versão do formato e data de sincronização. Os identificadores das contas e o histórico ficam fora da resposta.
 
-Use `POST /rest/v1/rpc/antaroth_observe_sheets` com corpo `{}`, chave pública do projeto e o token da própria sessão. A revogação da sessão pelo Supabase bloqueia o próximo acesso mesmo que o JWT ainda esteja dentro da validade.
+A Câmara envia a chave pública do projeto e o token da sessão para `POST /rest/v1/rpc/antaroth_observe_sheets`. O corpo `{}` corresponde ao cliente legado de quatro fichas. O corpo com `p_include_becky: true` é o contrato anterior de cinco. A leitura por `p_character_ids` limita o pedido às fichas apresentadas pela Câmara. Com `p_known_revisions`, a Câmara informa as revisões que mantém em memória na sessão atual. O servidor volta a conferir a sessão e as concessões, retorna metadados para as revisões já conhecidas e inclui o documento quando a revisão muda. A interface usa as assinaturas anteriores enquanto o servidor ainda não oferecer a nova. A revogação da sessão pelo Supabase bloqueia o próximo acesso mesmo que o JWT ainda esteja dentro da validade.
+
+[Verificação de permissões e migrações](operacao-supabase.md)
 
 ## Testes descartáveis
 
@@ -16,6 +18,8 @@ Use os binários e as variáveis de ambiente descritos em [Validação local do 
 
 ```sh
 python tests/test_observatorio_api.py -v
+python tests/test_observatorio_scope.py -v
+python tests/test_observatorio_revisions.py -v
 python tests/test_supabase_pilot.py -v
 ```
 

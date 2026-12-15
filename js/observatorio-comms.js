@@ -1,4 +1,6 @@
 const MAX_LENGTH = 360;
+const PAGE_SIZE = 20;
+const POLL_MS = 30000;
 const formatDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const details = {
   general: 'Comunicado coletivo', individual: 'Mensagem privada', reminder: 'Lembrete',
@@ -21,6 +23,7 @@ export function mountWatchComms(host, { request, selected, roster }) {
       <h2 id="watch-comms-title" tabindex="-1">Comunicações</h2>
       <form method="dialog"><button type="submit" aria-label="Fechar comunicações">×</button></form>
     </div>
+    <p id="watch-comms-connection" role="status"></p>
     <form id="watch-comms-compose">
       <div class="watch-comms-fields">
         <div><label for="watch-comms-to">Para</label><select id="watch-comms-to" required></select></div>
@@ -47,6 +50,10 @@ export function mountWatchComms(host, { request, selected, roster }) {
       <summary>Mensagens enviadas</summary>
       <p id="watch-comms-empty">Carregando mensagens…</p>
       <ul id="watch-comms-list"></ul>
+      <div class="watch-comms-pager" id="watch-comms-pager" hidden>
+        <button type="button" id="watch-comms-newer">Mais recentes</button>
+        <button type="button" id="watch-comms-older">Mais antigas</button>
+      </div>
     </details>`;
   host.append(dialog);
 
@@ -61,16 +68,27 @@ export function mountWatchComms(host, { request, selected, roster }) {
   const text = find('watch-comms-text');
   const send = find('watch-comms-send');
   const status = find('watch-comms-status');
+  const connection = find('watch-comms-connection');
   const empty = find('watch-comms-empty');
   const list = find('watch-comms-list');
+  const pager = find('watch-comms-pager');
+  const newer = find('watch-comms-newer');
+  const older = find('watch-comms-older');
   const names = id => roster.get(id)?.name ?? '';
   let allowed = [];
   let delivered = [];
   let pending;
   let sequence = 0;
+  let networkEpoch = 0;
   let fetching = false;
+  let loaded = false;
   let busy = false;
   let timer;
+  let page = 1;
+  let desiredPage = 1;
+  let tag = null;
+  let hasMore = false;
+  let paged = true;
 
   function audience() {
     const group = target.value === 'everyone';
@@ -134,27 +152,86 @@ export function mountWatchComms(host, { request, selected, roster }) {
     target.disabled = type.disabled = text.readOnly = busy;
     for (const button of list.querySelectorAll('button')) button.disabled = busy;
     audience();
+    updatePager();
   }
 
-  async function load(quiet = false) {
+  function updatePager() {
+    const active = document.activeElement;
+    pager.hidden = page === 1 && !hasMore;
+    newer.disabled = page === 1 || busy;
+    older.disabled = !hasMore || busy;
+    if ((active === newer || active === older) && (active.disabled || pager.hidden)) {
+      const available = pager.hidden || busy ? title : newer.disabled ? older : newer;
+      available.focus({ preventScroll: true });
+    }
+  }
+
+  function showConnection(message) {
+    if (connection.textContent !== message) connection.textContent = message;
+  }
+
+  function unavailable() {
+    if (!loaded) empty.textContent = 'Não foi possível consultar o histórico.';
+    showConnection(loaded ? 'Sem conexão com as Comunicações. Últimas mensagens disponíveis.'
+      : 'Comunicações indisponíveis no momento.');
+  }
+
+  async function history(requestedPage) {
+    if (paged) {
+      try {
+        return await request('historyPage', { p_page: requestedPage, p_known: requestedPage === page ? tag : null });
+      } catch (error) {
+        if (error.code !== 'PGRST202') throw error;
+        paged = false;
+      }
+    }
+    const [recipients, all] = await Promise.all([request('audience', {}), request('history', {})]);
+    const offset = (requestedPage - 1) * PAGE_SIZE;
+    return { audience: recipients, messages: all.slice(offset, offset + PAGE_SIZE), has_more: all.length > offset + PAGE_SIZE };
+  }
+
+  async function load() {
     if (!dialog.open || document.hidden || fetching || busy) return;
+    if (!navigator.onLine) {
+      unavailable();
+      return;
+    }
     const generation = sequence;
+    const epoch = networkEpoch;
+    const requestedPage = desiredPage;
     fetching = true;
     try {
-      const [recipients, messages] = await Promise.all([request('audience', {}), request('history', {})]);
-      if (sequence !== generation || !dialog.open) return;
-      configureRecipients(recipients.map(row => row.character_id).filter(id => roster.has(id)));
-      if (JSON.stringify(messages) !== JSON.stringify(delivered) || !messages.length) {
-        delivered = messages;
-        render();
+      const result = await history(requestedPage);
+      if (sequence !== generation || epoch !== networkEpoch || !dialog.open) return;
+      if (requestedPage !== desiredPage) return;
+      if (!result.unchanged) {
+        if (requestedPage > 1 && !result.messages.length) {
+          desiredPage = requestedPage - 1;
+          return;
+        }
+        configureRecipients(result.audience.map(row => row.character_id).filter(id => roster.has(id)));
+        if (!loaded || JSON.stringify(result.messages) !== JSON.stringify(delivered)) {
+          delivered = result.messages;
+          render();
+        }
+        page = requestedPage;
+        tag = result.tag ?? null;
+        hasMore = result.has_more;
       }
+      loaded = true;
+      showConnection('');
     } catch {
-      if (sequence === generation && !quiet) {
-        empty.textContent = 'Não foi possível consultar o histórico.';
-        status.textContent = 'Comunicações indisponíveis no momento.';
+      if (sequence === generation && epoch === networkEpoch && dialog.open && requestedPage === desiredPage) {
+        unavailable();
+        if (desiredPage !== page) desiredPage = page;
+        return;
       }
     } finally {
-      if (sequence === generation) fetching = false;
+      if (sequence === generation) {
+        fetching = false;
+        updatePager();
+        if ((epoch !== networkEpoch || requestedPage !== desiredPage) && navigator.onLine) void load();
+      }
     }
   }
 
@@ -163,18 +240,18 @@ export function mountWatchComms(host, { request, selected, roster }) {
     const generation = ++sequence;
     fetching = false;
     setBusy(true);
+    let updated = false;
     try {
       const result = await request('pin', { p_id: message.id, p_pinned: !message.pinned });
       if (generation !== sequence) return;
-      delivered = delivered.map(item => item.id === result.id ? result : item)
-        .sort((a, b) => Number(b.pinned) - Number(a.pinned) || Date.parse(b.created_at) - Date.parse(a.created_at));
       status.textContent = result.pinned ? 'Mensagem fixada.' : 'Mensagem desfixada.';
-      render();
+      updated = true;
     } catch {
       if (generation === sequence) status.textContent = 'Não foi possível atualizar a fixação.';
     } finally {
       if (generation === sequence) {
         setBusy(false);
+        if (updated) await load();
         [...list.querySelectorAll('button')].find(button => button.dataset.pin === message.id)?.focus({ preventScroll: true });
       }
     }
@@ -210,19 +287,17 @@ export function mountWatchComms(host, { request, selected, roster }) {
     fetching = false;
     setBusy(true);
     status.textContent = 'Enviando…';
+    let sent = false;
     try {
-      const result = await request('send', {
+      await request('send', {
         ...payload, p_id: pending.id, p_expected_audience: pending.expected,
       });
       if (generation !== sequence) return;
       pending = undefined;
-      if (!delivered.some(item => item.id === result.id)) {
-        delivered = [...delivered.filter(item => item.pinned), result, ...delivered.filter(item => !item.pinned)];
-      }
+      sent = true;
       compose.reset();
       target.value = allowed.includes(selected()) ? selected() : '';
       status.textContent = 'Mensagem enviada.';
-      render();
       text.focus({ preventScroll: true });
     } catch (error) {
       if (generation === sequence) {
@@ -239,12 +314,15 @@ export function mountWatchComms(host, { request, selected, roster }) {
     } finally {
       if (generation === sequence) {
         setBusy(false);
-        load(true);
+        if (sent) desiredPage = 1;
+        void load();
       }
     }
   });
 
   opener.hidden = false;
+  newer.addEventListener('click', () => { desiredPage = page - 1; void load(); });
+  older.addEventListener('click', () => { desiredPage = page + 1; void load(); });
   opener.addEventListener('click', () => {
     if (allowed.includes(selected())) target.value = selected();
     else target.value = '';
@@ -254,22 +332,38 @@ export function mountWatchComms(host, { request, selected, roster }) {
     dialog.showModal();
     title.focus();
     load();
-    timer = setInterval(() => load(true), 9000);
+    timer = setInterval(() => load(), POLL_MS);
   });
-  dialog.addEventListener('close', () => clearInterval(timer));
+  dialog.addEventListener('close', () => {
+    clearInterval(timer);
+    if (!busy) {
+      sequence++;
+      fetching = false;
+    }
+  });
   window.addEventListener('online', () => load());
-  document.addEventListener('visibilitychange', () => load(true));
+  window.addEventListener('focus', () => load());
+  window.addEventListener('offline', () => {
+    networkEpoch++;
+    if (dialog.open) unavailable();
+  });
+  document.addEventListener('visibilitychange', () => load());
   return {
     clear() {
       sequence++;
       fetching = busy = false;
+      loaded = false;
       pending = undefined;
       delivered = [];
+      page = desiredPage = 1;
+      tag = null;
+      hasMore = false;
       allowed = [];
       compose.reset();
       text.value = '';
       target.replaceChildren();
       status.textContent = '';
+      showConnection('');
       empty.hidden = false;
       empty.textContent = 'Carregando mensagens…';
       list.replaceChildren();

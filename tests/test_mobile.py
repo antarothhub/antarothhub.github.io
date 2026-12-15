@@ -233,6 +233,7 @@ class MobileSheetTest(unittest.TestCase):
             expect(page.get_by_role("dialog", name="Revisar recuperação")).to_contain_text("PV 11")
             page.get_by_role("button", name="Confirmar", exact=True).tap()
             expect(page.locator("#life")).to_have_value("11")
+
             page.reload()
             expect(nav.get_by_role("link", name="Arquivo")).to_have_attribute("aria-current", "location")
             expect(page.locator("#life")).to_have_value("11")
@@ -265,6 +266,75 @@ class MobileSheetTest(unittest.TestCase):
             expect(local.locator("#registros")).to_be_visible()
             self.layout_fits(local)
             self.assertEqual(network_requests, [])
+
+    def test_old_prepared_backup_keeps_offline_exit_protection(self):
+        for character, kind in (("eblis", "json"), ("luccis", "html")):
+            with self.subTest(character=character, kind=kind), self.create_mobile(390) as context:
+                context.add_init_script("""(() => {
+                    Object.defineProperties(navigator, {
+                        canShare: { value: () => true },
+                        share: { value: () => new Promise(resolve => { window.completeShare = resolve; }) },
+                    });
+                })()""")
+                page = context.new_page()
+                page.goto(self.url + f"fichas/{character}.html")
+
+                def pane(name):
+                    page.get_by_role("navigation", name="Navegação da ficha").get_by_role("link", name=name).tap()
+
+                def download(kind):
+                    with page.expect_download() as event:
+                        page.get_by_role("link", name="Baixar " + kind.upper(), exact=True).tap()
+                    return event.value
+
+                pane("Arquivo")
+                page.locator("#export-html").tap()
+                target = Path(self.temp.name) / f"protecao-{character}.html"
+                download("html").save_as(target)
+                context.route("http://**/*", lambda route: route.abort())
+                page.goto(target.as_uri())
+
+                def life(value):
+                    pane("Combate")
+                    page.locator("#life").fill(str(value))
+                    page.locator("#life").blur()
+                    pane("Arquivo")
+                    page.locator("#save-now").tap()
+
+                def protected():
+                    return page.evaluate("""() => {
+                        const event = new Event('beforeunload', { cancelable: true });
+                        window.dispatchEvent(event);
+                        return event.defaultPrevented;
+                    }""")
+
+                life(12)
+                page.locator("#export-" + kind).tap()
+                expect(page.get_by_role("link", name="Baixar " + kind.upper(), exact=True)).to_be_visible()
+                life(9)
+                self.assertTrue(protected())
+                old = download(kind).path().read_text()
+                if kind == "html":
+                    old = re.search(r'<script\b[^>]*\bid="embedded-data"[^>]*>(.*?)</script>', old, re.S).group(1)
+                self.assertEqual(json.loads(old)["data"]["resources"]["life"], 12)
+                self.assertTrue(protected())
+                expect(page.locator("#archive-feedback")).to_contain_text("alterações mais recentes")
+
+                page.locator("#export-json").tap()
+                current = json.loads(download("json").path().read_text())
+                self.assertEqual(current["data"]["resources"]["life"], 9)
+                self.assertFalse(protected())
+
+                if character == "eblis":
+                    life(7)
+                    page.locator("#export-json").tap()
+                    page.locator("#share-file").tap()
+                    page.wait_for_function("() => typeof window.completeShare === 'function'")
+                    life(6)
+                    page.locator("#export-json").tap()
+                    page.evaluate("window.completeShare()")
+                    expect(page.locator("#archive-feedback")).to_contain_text("alterações mais recentes")
+                    self.assertTrue(protected())
 
 
 if __name__ == "__main__":

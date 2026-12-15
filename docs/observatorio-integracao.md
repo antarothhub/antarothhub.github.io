@@ -4,7 +4,7 @@
 
 O Despertar abre a entrada por senha. A Câmara aparece após a consulta de autorização do servidor. A leitura usa a revisão atual sincronizada e segue a concessão de cada personagem. As Comunicações têm permissões e histórico próprios. Toda a ativação está desligada na configuração padrão do checkout. Os experimentos e a Câmara demonstrativa permanecem em [observatorio/laboratorio](../observatorio/laboratorio/), separados do pacote do GitHub Pages.
 
-O estado conhecido vem das seis migrações anteriores, do contrato de sincronização e da publicação das três fichas. Nesta auditoria, o conector recusou a leitura de metadados do projeto oficial. As permissões e a compatibilidade foram verificadas no Supabase descartável. A conferência efetiva do banco hospedado é condição para aplicar qualquer migração.
+A publicação atual tem cinco fichas. As três migrações da estabilização permanecem locais. A compatibilidade e as permissões foram verificadas no Supabase descartável. Antes de alterar o banco hospedado, use o inventário de catálogo e a sequência de migrações da estabilização. [Operação do Supabase](operacao-supabase.md)
 
 ## Ajustes da auditoria
 
@@ -17,7 +17,7 @@ O estado conhecido vem das seis migrações anteriores, do contrato de sincroniz
 
 O Despertar mantém seu desenho e controle de movimento. A Câmara mantém a disposição aprovada. O pacote segue a configuração pública das fichas, e o repositório mantém o modo desligado por padrão.
 
-## Verificações desta revisão
+## Evidências históricas da ativação inicial
 
 - As três suítes de integração com Auth, PostgREST e Postgres descartáveis passaram. Cobriram a projeção de leitura, a recusa de escrita, o isolamento das mensagens e recibos, sessões revogadas e a preservação da gravação atômica e do histórico das fichas.
 - O fluxo em Chromium usou o prefixo `/antaroth-hub/`, sessões separadas da mestra e dos três personagens, desktop e larguras móveis emuladas de 320, 360, 390 e 430 px. Foram verificados a entrada pelo hub, a proteção contra abertura da Câmara em outra aba, a saída, a entrega privada e coletiva, os lembretes, os recibos, a fixação, a reconexão, o histórico e o reenvio sem duplicação.
@@ -34,7 +34,9 @@ O Despertar mantém seu desenho e controle de movimento. A Câmara mantém a dis
 
 No projeto oficial, as ACLs de sete funções privadas foram corrigidas durante o vínculo da mestra. As duas versões originais continuam registradas. A [migração 20261208120000](../supabase/migrations/20261208120000_antaroth_observatory_function_acls.sql) reproduz a correção em outros ambientes e verifica o estado final mesmo onde as ACLs já estão corretas. Ela não cria contas, vínculos ou mensagens. O registro dessa nova versão no histórico oficial é uma operação administrativa separada da publicação estática. Confira as ACLs antes de reconciliar o histórico. As duas migrações anteriores permanecem intactas.
 
-## Ordem de ativação
+## Ordem da ativação inicial
+
+Em instalações já ativas, mantenha os vínculos atuais. Para aplicar a estabilização após a instalação das cinco fichas, siga a sequência operacional separada. [Migrações da estabilização](operacao-supabase.md#migrações-locais-da-estabilização)
 
 1. Com autorização explícita de escrita, aplique somente as migrações pendentes, nesta ordem. Elas são transacionais e deixam as tabelas de fichas, versões e transferências intactas. A primeira estreita as permissões da política de leitura anterior. A segunda cria tabelas privadas independentes para mensagens e recibos. A terceira confere e corrige as ACLs das funções nos ambientes que ainda precisam do ajuste.
 
@@ -47,10 +49,20 @@ No projeto oficial, as ACLs de sete funções privadas foram corrigidas durante 
 4. O mantenedor registra o commit estável anterior e define **Settings → Pages → Source → GitHub Actions**. Coordene a troca de origem antes de enviar a revisão se a branch estiver configurada para publicação automática. Com autorização para commit, push e publicação, execute manualmente o workflow **Publicar Antaroth Hub** na revisão aprovada, em `comunicacoes` para liberar a entrega inteira ou `vigilancia` para ativar somente a leitura. O workflow usa uma lista explícita de arquivos, sem publicar fixtures, migrações, scripts, documentação ou laboratório. O modo `fichas` desliga a entrada e as Comunicações e preserva a configuração de sincronização dos jogadores. [GitHub Pages com GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 5. Na URL publicada, valide o fluxo hub → Despertar → senha → Câmara → personagem. Teste consulta e saída da mestra, ficha e acesso às mensagens do jogador autorizado, caminhos relativos, ausência das rotas de laboratório e o comportamento em perfil limpo. Verifique se a sincronização habitual e os backups de cada ficha continuam acessíveis.
 
+## Modos do pacote
+
+| Modo | Sincronização das cinco fichas | Observatório | Comunicações |
+| --- | --- | --- | --- |
+| `fichas` | Mantida | Desligado | Desligadas |
+| `vigilancia` | Mantida | Consulta das cinco fichas concedidas | Desligadas |
+| `comunicacoes` | Mantida | Consulta das cinco fichas concedidas | Ligadas |
+
+Os modos controlam as superfícies da publicação. Para uma avaliação isolada, use a prévia local, que desliga as configurações remotas. O manifesto offline identifica as configurações do modo junto aos arquivos públicos. Uma aba que já está controlada pelo worker mantém seu pacote até a próxima ativação. A interface orienta salvar a ficha e fechar as abas do Hub quando a versão nova estiver pronta.
+
 ## Recuperação
 
 - **Falha de frontend.** Publique o mesmo pacote no modo `fichas` para retirar o Observatório e as Comunicações, ou publique novamente a revisão estável registrada no início. Em caso de regressão na interface de mensagens, `vigilancia` mantém somente o acesso de leitura na interface. Confira o Pages em uma sessão limpa e, em outra sessão, a abertura e a sincronização das fichas.
-- **Incidente de acesso.** O administrador autorizado revoga as sessões de Alice no Auth e suspende o vínculo na tabela privada `observatory_operator`. Se um problema de Comunicações exigir bloqueio geral, suspenda no servidor a execução dos seis RPCs públicos `antaroth_comms_*` para `authenticated`, preservando suas tabelas. Os modos do Pages controlam a interface e, sozinhos, não revogam a API. Verifique a recusa efetiva e só reabra as permissões após correção e novo teste.
+- **Incidente de acesso.** O administrador autorizado revoga as sessões de Alice no Auth e suspende o vínculo na tabela privada `observatory_operator`. Se um problema de Comunicações exigir bloqueio geral, suspenda no servidor a execução para `authenticated` de todas as assinaturas públicas `antaroth_comms_*` instaladas, incluindo as duas de paginação quando presentes. Preserve as tabelas. Os modos do Pages controlam a interface e, sozinhos, não revogam a API. Verifique a recusa efetiva e só reabra as permissões após correção e novo teste.
 - **Falha de migração.** Uma migração com erro aborta sua própria transação. Preserve a migração anterior já concluída e investigue o desvio antes de tentar novamente. Se houver necessidade comprovada de restaurar dados, valide a restauração em cópia isolada. Planeje a reconciliação das gravações posteriores ao backup antes de autorizar uma restauração oficial. O retorno do frontend não requer limpar IndexedDB, filas, backups, revisões ou mensagens.
 
 ## Sessões em navegador compartilhado

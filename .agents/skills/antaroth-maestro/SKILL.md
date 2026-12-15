@@ -12,3 +12,5 @@ Em tarefas com dependências, ambiguidades ou risco relevante, faça uma investi
 Delegue quando especialização, paralelismo ou revisão independente trouxerem benefício. Escolha o papel pelo catálogo de agentes e pelo [guia](../../../docs/maestro.md#escolher-especialistas). Envie objetivo, fontes autorizadas, limites, arquivos atribuídos e evidências esperadas. Mantenha um responsável por arquivo, até três subagentes em atividade e a delegação no primeiro nível. Use Archivist, Guardian e Inspector em leitura. Reserve ao Maestro a integração dos achados e a decisão de avançar.
 
 Valide pelo ponto de entrada afetado. Use as verificações do domínio para mudanças focadas. Para revisão ou escolha de suítes, consulte antaroth-quality. Informe resultado, evidências e verificações pendentes.
+
+Para encerrar uma auditoria, preparar uma publicação ou aceitar uma ficha nova, aplique os [critérios obrigatórios do Maestro](../../../docs/maestro.md#auditoria-e-aceite-de-fichas). Registre a revisão testada, o ambiente, as regressões, as verificações pendentes e a condição de reversão.

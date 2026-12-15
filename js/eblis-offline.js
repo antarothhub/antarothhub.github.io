@@ -1,4 +1,4 @@
-import { normalizeEblis } from './eblis-import.js';
+import { elementSnapshot, normalizeEblis } from './eblis-import.js';
 import { mountEblis } from './eblis-page.js';
 import { parseSheetBackup } from './sheet-format.js';
 
@@ -42,7 +42,11 @@ const persistence = {
   },
   flush,
   pending: () => draft !== null || !exported,
-  markExported() { exported = true; },
+  markExported(snapshot) {
+    if (elementSnapshot(flush().data) !== snapshot) return false;
+    exported = true;
+    return true;
+  },
   revision: () => revision,
   history: () => versions,
   import: save,

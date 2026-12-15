@@ -1,4 +1,4 @@
-import { normalizeEblis } from './eblis-import.js';
+import { normalizeSyncedEblis } from './eblis-import.js';
 import { normalizeSheetData, sheetSchemaVersion } from './sheet-format.js';
 import { requestResult, runTransaction } from './storage.js';
 
@@ -8,8 +8,6 @@ const refreshMarginMs = 15_000;
 const requestTimeoutMs = 15_000;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const reasons = new Set(['save', 'migrate', 'import', 'restore', 'resolve']);
-const documentObjects = ['identification', 'resources', 'attributes', 'vigorByLevel',
-  'skills', 'overrides', 'dogmas', 'death', 'rites'];
 const rpcMessages = new Map([
   ['EMPTY_SHEET_DOCUMENT', 'A nuvem recusou a ficha sem conteúdo. A cópia local foi preservada.'],
   ['INVALID_SHEET_DOCUMENT', 'A nuvem recusou o formato dos dados. A cópia local foi preservada.'],
@@ -150,6 +148,9 @@ async function serializeRefresh(key, signal, operation, shared) {
 }
 
 function httpError(response, data) {
+  if (response.status === 404 && data?.code === 'PGRST202') {
+    return new CloudError('RPC_UNAVAILABLE', 'Esta função ainda não está disponível.', 404);
+  }
   if (response.status === 401) return new CloudError('HTTP_UNAUTHORIZED', 'A sessão não foi aceita.', 401);
   if (response.status === 403 || data?.code === '42501') return accessDenied();
   if (response.status === 429 || response.status >= 500 || response.status === 408) {
@@ -193,18 +194,9 @@ function confirmation(result, expectedRevision) {
   return { status: result.status, revision: result.revision, currentRevision: active, savedAt: result.updated_at };
 }
 
-function validateEblisDocument(data) {
-  if (data.eblisVersion !== 1 ||
-      documentObjects.some(key => !data[key] || typeof data[key] !== 'object' || Array.isArray(data[key])) ||
-      !Array.isArray(data.entries) || typeof data.notes !== 'string' || typeof data.conditions !== 'string') {
-    throw invalidResponse();
-  }
-  normalizeEblis(data);
-}
-
 export function createEblisCloud(config) {
   return createCharacterCloud(config, {
-    characterId: 'eblis', identifier: EBLIS_AUTH_IDENTIFIER, validateDocument: validateEblisDocument,
+    characterId: 'eblis', identifier: EBLIS_AUTH_IDENTIFIER, validateDocument: normalizeSyncedEblis,
     passwordPrompt: 'Informe a senha de Eblis.',
   });
 }
@@ -225,6 +217,7 @@ export function createCharacterCloud(config, {
   const listeners = new Set();
   let state = signedOut;
   let refresh = null;
+  let pagedInbox = true;
   let loginScope = null;
   let lifecycle = new AbortController();
 
@@ -437,7 +430,17 @@ export function createCharacterCloud(config, {
       }
     },
 
-    messages(expected = state.accountId, signal) {
+    async messages(expected = state.accountId, signal, page) {
+      if (page && pagedInbox) {
+        try {
+          return await authorized('/rpc/antaroth_comms_inbox_page', expected, {
+            body: { p_character_id: characterId, p_page: page.number, p_known: page.tag },
+          }, signal);
+        } catch (error) {
+          if (error.code !== 'RPC_UNAVAILABLE') throw error;
+          pagedInbox = false;
+        }
+      }
       return authorized('/rpc/antaroth_comms_inbox', expected, { body: { p_character_id: characterId } }, signal);
     },
 

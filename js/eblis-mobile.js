@@ -2,6 +2,21 @@ import { find } from './eblis-dom.js';
 
 export const smallSheet = matchMedia('(max-width: 790px), (max-width: 950px) and (orientation: landscape) and (pointer: coarse)');
 
+const saveLabels = {
+  ready: 'Pronta', pending: 'Alterações pendentes', saving: 'Salvando…',
+  saved: 'Salvo', conflict: 'Conflito entre abas', error: 'Falha ao salvar', unavailable: 'Salvamento indisponível',
+  cloud: 'Salvo na nuvem', queued: 'Aguardando sincronização', 'cloud-conflict': 'Conflito de sincronização',
+};
+
+export function saveLabel(state, offline) {
+  return offline && state === 'saved' ? 'Atualizado nesta sessão' : (saveLabels[state] ?? '');
+}
+
+export function draftStatus(status, pending) {
+  if (!pending || !['conflict', 'error', 'unavailable'].includes(status.state)) return status;
+  return { ...status, message: status.message + ' Tente salvar novamente ou exporte o rascunho em Arquivo.' };
+}
+
 const eblisPanes = {
   combate: ['combate'],
   pericias: ['pericias'],
@@ -138,28 +153,31 @@ export function setupMobileSheet(panes = eblisPanes) {
   applySize();
 }
 
-export function mobileDownload(onDownload) {
+export function mobileDownload() {
   const panel = find('prepared-download');
   const link = find('download-file');
   const share = find('share-file');
   let url;
   let file;
+  let onDownload;
 
   function clear() {
     if (url) URL.revokeObjectURL(url);
     url = undefined;
     file = undefined;
+    onDownload = undefined;
     panel.hidden = true;
     link.removeAttribute('href');
     share.hidden = true;
   }
 
-  link.addEventListener('click', () => { if (url) onDownload(); });
+  link.addEventListener('click', () => onDownload?.());
   share.addEventListener('click', async () => {
     if (!file) return;
+    const complete = onDownload;
     try {
       await navigator.share({ files: [file] });
-      onDownload();
+      complete?.();
     } catch (error) {
       if (error.name !== 'AbortError') link.focus();
     }
@@ -169,9 +187,10 @@ export function mobileDownload(onDownload) {
 
   return {
     clear,
-    prepare(blob, name) {
+    prepare(blob, name, complete) {
       clear();
       url = URL.createObjectURL(blob);
+      onDownload = complete;
       link.href = url;
       link.download = name;
       link.textContent = 'Baixar ' + (name.endsWith('.json') ? 'JSON' : 'HTML');

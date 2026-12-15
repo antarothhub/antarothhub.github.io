@@ -9,7 +9,7 @@ from threading import Thread
 import unittest
 
 from playwright.sync_api import expect, sync_playwright
-from site_publico import prepare_release
+from site_publico import prepare_local_preview
 from test_eblis_sync_browser import QuietHandler
 
 
@@ -24,10 +24,7 @@ class LuccisSheetTest(unittest.TestCase):
         folder = cls.enterClassContext(TemporaryDirectory(prefix="antaroth-luccis-"))
         prefix = "/" if os.environ.get("ANTAROTH_TEST_SITE_AT_ROOT") == "1" else "/antaroth/"
         site = Path(folder) / ("site" if prefix == "/" else "antaroth")
-        prepare_release(site, "fichas")
-        (site / "js" / "eblis-cloud-config.js").write_text(
-            "export const eblisOfficialConfig = null;\nexport const eblisCloudConfig = null;\n"
-        )
+        prepare_local_preview(site)
         directory = site if prefix == "/" else folder
         server = cls.enterClassContext(ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=directory)))
         Thread(target=server.serve_forever, daemon=True).start()
@@ -191,13 +188,55 @@ class LuccisSheetTest(unittest.TestCase):
             offline.locator("#soul-minus").click()
             expect(offline.locator("#soul-balance")).to_have_value("4")
 
+    def test_large_valid_html_backup_remains_importable(self):
+        with self.browser.new_context(accept_downloads=True) as context:
+            page = context.new_page()
+            page.goto(self.sheet)
+
+            def download(kind):
+                page.locator("#export-" + kind).click()
+                with page.expect_download() as event:
+                    page.get_by_role("link", name="Baixar " + kind.upper(), exact=True).click()
+                return event.value.path().read_bytes()
+
+            def import_file(kind, content):
+                page.locator("#import-file").set_input_files({
+                    "name": "luccis." + kind, "mimeType": "text/html" if kind == "html" else "application/json",
+                    "buffer": content,
+                })
+
+            document = json.loads(download("json"))
+            data = document["data"]
+            data["notes"] = "Dado de teste para recuperar"
+            data["extensaoFixture"] = ""
+            base = len(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode())
+            data["extensaoFixture"] = "<" * (256 * 1024 - base - 32)
+            payload = json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode()
+            import_file("json", payload)
+            expect(page.locator("#backup-review")).to_be_visible()
+            page.locator("#apply-backup").click()
+
+            html = download("html")
+            self.assertLessEqual(len(html), 4 * 1024 * 1024)
+            self.assertIn(b'\\u003c', html)
+            import_file("html", html + b" " * (4 * 1024 * 1024 - len(html) + 1))
+            expect(page.locator("#archive-feedback")).to_contain_text("excede 4 MiB")
+            expect(page.locator("#backup-review")).to_be_hidden()
+            page.locator("#anotacoes summary").click()
+            page.locator("#notes").fill("Outra anotação")
+            page.locator("#save-now").click()
+            import_file("html", html)
+            expect(page.locator("#backup-review")).to_be_visible()
+            page.locator("#apply-backup").click()
+            self.assertEqual(json.loads(download("json"))["data"], data)
+
     def test_service_worker_caches_luccis_and_keeps_local_data(self):
         with self.browser.new_context() as context:
             page = context.new_page()
             page.goto(self.sheet)
             page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
             self.assertTrue(page.evaluate("""async () => {
-                const name = (await caches.keys()).find(key => key.endsWith(':14'));
+                const name = (await caches.keys()).find(key => key.endsWith(':16'));
                 const cache = name && await caches.open(name);
                 const files = ['fichas/luccis.html', 'assets/art/luccis-astrum.webp', 'js/luccis-abilities.js'];
                 return !!cache && (await Promise.all(files.map(path =>

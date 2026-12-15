@@ -243,6 +243,16 @@ details > :last-child:not(summary) { margin-bottom: .65rem; }
   margin-bottom: .25rem;
   border-bottom: 1px solid var(--line);
 }
+.mobile-save { display: none; }
+[data-mobile-sheet] .mobile-save {
+  display: block;
+  margin: 0 0 .18rem;
+  color: var(--muted);
+  font-size: .72rem;
+}
+[data-mobile-sheet] .mobile-save:is([data-status="error"], [data-status="conflict"], [data-status="unavailable"], [data-status="cloud-conflict"]) {
+  color: var(--accent);
+}
 .mobile-nav {
   position: fixed;
   z-index: 3;

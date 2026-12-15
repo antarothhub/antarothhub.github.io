@@ -34,10 +34,10 @@ async function parseBackup(id, text, legacy) {
 }
 
 export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, {
-  id = 'nyara', normalize = normalizeNyara, legacy,
+  id = 'nyara', normalize = normalizeNyara, legacy, hasUnscheduledDraft, retryDraft,
 } = {}) {
   const format = data => serializeSheetSnapshot({ characterId: id, schemaVersion: 1, data });
-  const download = mobileDownload(() => persistence.markExported?.());
+  const download = mobileDownload();
   const modal = find('backup-review');
   let pending;
   let operation = false;
@@ -76,18 +76,27 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, 
   }
 
   find('history').addEventListener('change', () => { find('restore').disabled = !find('history').value; });
-  find('save-now').addEventListener('click', () => run(() => persistence.flush()));
+  find('save-now').addEventListener('click', () => run(() => {
+    if (hasUnscheduledDraft()) retryDraft();
+    if (hasUnscheduledDraft()) throw new Error('O rascunho continua pendente.');
+    return persistence.flush();
+  }));
   find('load-latest').addEventListener('click', () => run(async () => {
-    if (persistence.pending() && !confirm('Descartar o rascunho aberto? Você pode exportá-lo antes.')) return;
+    if ((hasUnscheduledDraft() || persistence.pending()) && !confirm('Descartar o rascunho aberto? Você pode exportá-lo antes.')) return;
     const workspace = scope();
     const latest = await workspace.reload();
     if (scope() === workspace) replace(latest?.data);
   }));
   for (const type of ['json', 'html']) {
     find('export-' + type).addEventListener('click', () => run(async () => {
+      const workspace = scope();
       const snapshot = format(normalize(getSheet()));
       const blob = type === 'html' ? await buildOffline(snapshot) : new Blob([snapshot], { type: 'application/json' });
-      download.prepare(blob, id + '-antaroth.' + type);
+      download.prepare(blob, id + '-antaroth.' + type, () => {
+        if (scope() === workspace && workspace.markExported?.(snapshot) === false) {
+          feedback('A ficha mudou desde a preparação. Exporte as alterações mais recentes.');
+        }
+      });
     }));
   }
   find('import-file').addEventListener('change', event => {
@@ -97,6 +106,7 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, 
     run(async () => {
       const workspace = scope();
       const data = normalize((await readBackup(id, file, legacy)).data);
+      if (hasUnscheduledDraft()) throw new Error('Salve ou exporte o rascunho antes de importar.');
       await workspace.flush();
       preview(data, { data }, workspace);
     });
@@ -104,6 +114,7 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, 
   find('restore').addEventListener('click', () => run(async () => {
     const workspace = scope();
     const version = Number(find('history').value);
+    if (hasUnscheduledDraft()) throw new Error('Salve ou exporte o rascunho antes de recuperar outra revisão.');
     await workspace.flush();
     const found = (await workspace.history()).find(item => item.revision === version);
     if (!found) throw new Error('Atualize a lista e selecione uma revisão disponível.');
@@ -112,7 +123,7 @@ export function setupNyaraArchive(persistence, getSheet, replace, buildOffline, 
   find('apply-backup').addEventListener('click', () => run(async () => {
     if (!pending) return;
     const { data, version, expected, workspace } = pending;
-    if (scope() !== workspace || workspace.revision() !== expected || (!workspace.offline && workspace.pending())) {
+    if (scope() !== workspace || hasUnscheduledDraft() || workspace.revision() !== expected || (!workspace.offline && workspace.pending())) {
       modal.close();
       throw new Error('A ficha mudou durante a prévia. Abra a revisão novamente.');
     }

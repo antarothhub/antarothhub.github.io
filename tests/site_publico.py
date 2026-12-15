@@ -4,9 +4,11 @@ from argparse import ArgumentParser
 from pathlib import Path
 from shutil import copyfile
 
+from offline_manifest import stamp_offline_worker
+
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAYERS = ("eblis", "nyara", "lexoh")
+PLAYERS = ("eblis", "nyara", "lexoh", "luccis", "becky")
 PUBLIC_FILES = (
     ".nojekyll", "index.html", "eblis-offline-worker.js",
     "fichas/eblis.html", "fichas/nyara.html", "fichas/lexoh.html",
@@ -26,7 +28,7 @@ PUBLIC_FILES = (
     "js/luccis-rules.js", "js/luccis-abilities.js", "js/luccis-page.js",
     "js/luccis-online.js", "js/luccis-offline.js", "js/luccis-cloud-config.js",
     "js/character-comms.js", "js/observatorio-comms.js",
-    "js/character-sheet-online.js", "js/character-sheet-offline.js",
+    "js/character-sheet-online.js", "js/character-sheet-offline.js", "js/offline-readiness.js",
     "js/eblis-online.js", "js/eblis-offline.js", "js/nyara-online.js", "js/nyara-offline.js",
     "js/lexoh-online.js", "js/lexoh-offline.js",
     "js/eblis-page.js", "js/nyara-page.js", "js/lexoh-page.js",
@@ -53,33 +55,42 @@ def copy_public_files(site):
         copyfile(source, destination)
 
 
+def prepare_local_preview(site):
+    """Prévia isolada com edição local em todas as fichas."""
+    copy_public_files(site)
+    for character in PLAYERS:
+        declaration = "export const eblisOfficialConfig = null;\n" if character == "eblis" else ""
+        (site / f"js/{character}-cloud-config.js").write_text(
+            declaration + f"export const {character}CloudConfig = null;\n", encoding="utf-8"
+        )
+    stamp_offline_worker(site, ROOT / "eblis-offline-worker.js", PUBLIC_FILES)
+
+
 def prepare_release(site, mode):
     copy_public_files(site)
-    if mode == "fichas":
-        return
-    communications = "true" if mode == "comunicacoes" else "false"
-    active_sheets = ", luccis: true, becky: true" if mode == "comunicacoes" else ""
-    (site / "observatorio/camara/config.js").write_text(
-        "import { eblisOfficialConfig } from '../../js/eblis-cloud-config.js';\n"
-        f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}{active_sheets} }};\n",
-        encoding="utf-8",
-    )
-    if mode == "comunicacoes":
-        for character in PLAYERS:
-            path = site / f"js/{character}-cloud-config.js"
-            exported = f"export const {character}CloudConfig"
-            original = f"{exported} = eblisOfficialConfig;"
+    messages = mode == "comunicacoes"
+    if mode != "fichas":
+        communications = "true" if messages else "false"
+        (site / "observatorio/camara/config.js").write_text(
+            "import { eblisOfficialConfig } from '../../js/eblis-cloud-config.js';\n"
+            f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}, luccis: true, becky: true }};\n",
+            encoding="utf-8",
+        )
+
+    player_config = "{ ...eblisOfficialConfig, communications: true }" if messages else "eblisOfficialConfig"
+    for character in PLAYERS:
+        path = site / f"js/{character}-cloud-config.js"
+        declaration = f"export const {character}CloudConfig = {player_config};"
+        if character == "eblis":
             source = path.read_text(encoding="utf-8")
+            original = "export const eblisCloudConfig = eblisOfficialConfig;"
             if source.count(original) != 1:
                 raise ValueError(f"Configuração não reconhecida: {path.name}")
-            config = f"{exported} = {{ ...eblisOfficialConfig, communications: true }};"
-            path.write_text(source.replace(original, config), encoding="utf-8")
-        for character in ("luccis", "becky"):
-            (site / f"js/{character}-cloud-config.js").write_text(
-                "import { eblisOfficialConfig } from './eblis-cloud-config.js';\n"
-                f"export const {character}CloudConfig = {{ ...eblisOfficialConfig, communications: true }};\n",
-                encoding="utf-8",
-            )
+            config = source.replace(original, declaration)
+        else:
+            config = "import { eblisOfficialConfig } from './eblis-cloud-config.js';\n" + declaration + "\n"
+        path.write_text(config, encoding="utf-8")
+    stamp_offline_worker(site, ROOT / "eblis-offline-worker.js", PUBLIC_FILES)
 
 
 if __name__ == "__main__":

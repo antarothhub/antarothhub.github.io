@@ -14,6 +14,8 @@ Com Python 3 disponível, execute na raiz:
 
 Abra [127.0.0.1:8080](http://127.0.0.1:8080/). Use Ctrl+C no terminal para encerrar. O script usa sua própria pasta como raiz mesmo quando chamado pelo caminho absoluto a partir de outro diretório.
 
+A [operação do Supabase](docs/operacao-supabase.md) reúne a verificação de permissões e as migrações pendentes. O [guia de extensão](docs/extensao-ficha.md) descreve os contratos para uma futura ficha.
+
 O hub usa HTML, CSS e módulos JavaScript nativos. Caminhos relativos e `.nojekyll` permitem servir o mesmo pacote na raiz do GitHub Pages e em subdiretórios como `/antaroth-hub/`.
 
 ## Usar a roda

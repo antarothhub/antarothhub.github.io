@@ -15,32 +15,52 @@ async function localFile(root, path, type = 'text') {
   return result[type]();
 }
 
-function dataURL(bytes, type = 'text/javascript') {
+function base64(bytes) {
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 16384) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 16384));
   }
-  return 'data:' + type + ';base64,' + btoa(binary);
+  return btoa(binary);
 }
+
+const dataURL = (bytes, type) => 'data:' + type + ';base64,' + base64(bytes);
+const moduleName = path => 'antaroth-offline/' + path;
 
 async function offlineModules(root, sources, entry) {
   const files = new Map(await Promise.all(sources.map(async path => [path, await localFile(root, path)])));
-  const encoded = new Map();
-
-  function packageModule(path) {
-    if (encoded.has(path)) return encoded.get(path);
-    const source = files.get(path);
-    if (source == null) throw new Error('O pacote offline contém uma dependência desconhecida.');
+  if (!files.has(entry)) throw new Error('O pacote offline contém uma dependência desconhecida.');
+  return Object.fromEntries(Array.from(files, ([path, source]) => {
     const rewritten = source.replace(/(\bfrom\s+)(['"])(\.[^'"]+)\2/g, (_, prefix, quote, specifier) => {
       const dependency = new URL(specifier, new URL(path, root));
       if (!dependency.href.startsWith(root.href)) throw new Error('Dependência offline fora do projeto.');
-      return prefix + quote + packageModule(dependency.href.slice(root.href.length)) + quote;
+      const target = dependency.href.slice(root.href.length);
+      if (!files.has(target)) throw new Error('O pacote offline contém uma dependência desconhecida.');
+      return prefix + quote + moduleName(target) + quote;
     });
-    const packaged = dataURL(new TextEncoder().encode(rewritten));
-    encoded.set(path, packaged);
-    return packaged;
+    return [moduleName(path), base64(new TextEncoder().encode(rewritten))];
+  }));
+}
+
+async function openOfflineModules() {
+  const { modules, entry } = JSON.parse(document.querySelector('#offline-modules').textContent);
+  const urls = new Map();
+  const decoder = new TextDecoder();
+
+  function link(path) {
+    if (urls.has(path)) return urls.get(path);
+    const source = decoder.decode(Uint8Array.from(atob(modules[path]), char => char.charCodeAt(0)));
+    const linked = source.replace(/(\bfrom\s+)(['"])(antaroth-offline\/[^'"]+)\2/g,
+      (_, prefix, quote, target) => prefix + quote + link(target) + quote);
+    const url = URL.createObjectURL(new Blob([linked], { type: 'text/javascript' }));
+    urls.set(path, url);
+    return url;
   }
-  return packageModule(entry);
+
+  try {
+    await import(link(entry));
+  } finally {
+    for (const url of urls.values()) URL.revokeObjectURL(url);
+  }
 }
 
 export function buildOfflineHTML(root, snapshot, reducedMotion) {
@@ -50,7 +70,7 @@ export function buildOfflineHTML(root, snapshot, reducedMotion) {
 }
 
 export async function buildCharacterOfflineHTML(root, snapshot, reducedMotion, { id, sources, stylesheets, entry: entryPath, assetPaths }) {
-  const [template, entry, styles, embeddedAssets, fontLicense] = await Promise.all([
+  const [template, modules, styles, embeddedAssets, fontLicense] = await Promise.all([
     localFile(root, 'fichas/' + id + '.html'),
     offlineModules(root, sources, entryPath),
     Promise.all(stylesheets.map(path => localFile(root, path))),
@@ -71,11 +91,21 @@ export async function buildCharacterOfflineHTML(root, snapshot, reducedMotion, {
   document.querySelector('#' + id + '-sync')?.remove();
   document.querySelector('#' + id + '-access')?.remove();
   const script = document.querySelector('script[type="module"]');
-  script.src = entry;
+  const archive = document.createElement('script');
+  archive.id = 'offline-modules';
+  archive.type = 'application/json';
+  archive.textContent = JSON.stringify({ modules, entry: moduleName(entryPath) });
+  script.before(archive);
+  script.removeAttribute('src');
+  script.textContent = 'await (' + openOfflineModules.toString() + ')();';
   const data = document.createElement('script');
   data.id = 'embedded-data';
   data.type = 'application/json';
   data.textContent = snapshot;
   document.body.append(data);
-  return new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+  const html = new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+  if (html.size > 4 * 1024 * 1024) {
+    throw new Error('O HTML excede o limite de importação de 4 MiB. Exporte o backup em JSON.');
+  }
+  return html;
 }

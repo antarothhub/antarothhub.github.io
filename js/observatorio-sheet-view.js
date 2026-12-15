@@ -1,5 +1,5 @@
 import { display, el } from './eblis-dom.js';
-import { normalizeEblis } from './eblis-import.js';
+import { normalizeSyncedEblis } from './eblis-import.js';
 import {
   attributes, categories, derived, dogmaEffectAt, dogmas, inventoryState, maximumUses, progression,
   progressionAt, remaining, skills,
@@ -11,7 +11,7 @@ import { luccisSkill, luccisStats, normalizeLuccis } from './luccis-rules.js';
 import { beckySkill, beckyStats, commanderReference, commanderState, normalizeBecky, seaEntities } from './becky-rules.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
-const normalizers = { eblis: normalizeEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis, becky: normalizeBecky };
+const normalizers = { eblis: normalizeSyncedEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis, becky: normalizeBecky };
 const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion', becky: 'beckyVersion' };
 const entryLabels = {
   quantity: 'Quantidade', spaces: 'Espaços por unidade', damage: 'Dano', range: 'Alcance',
@@ -137,17 +137,11 @@ function projectEntries(sheet, stock) {
 
 export function projectWatchSheet(character, document) {
   const parse = Object.hasOwn(normalizers, character.id) ? normalizers[character.id] : null;
-  if (!parse || document === null || typeof document !== 'object' ||
-      document[versions[character.id]] !== 1 ||
-      Object.values(versions).some(key => key !== versions[character.id] && Object.hasOwn(document, key))) {
+  // O ID vem da leitura autorizada da ficha. Reutilize o contrato de leitura da
+  // personagem para manter consultáveis os documentos históricos aceitos nela.
+  if (!parse || document === null || typeof document !== 'object' || document[versions[character.id]] !== 1) {
     throw new Error('Versão de ficha desconhecida.');
   }
-  if (character.id === 'eblis' && (
-    !Number.isInteger(document.resources?.level) || !Number.isInteger(document.resources?.corruption) ||
-    !Object.hasOwn(document.resources, 'life') || attributes.some(key => !Number.isInteger(document.attributes?.[key])) ||
-    !Array.isArray(document.entries) || typeof document.notes !== 'string' || typeof document.conditions !== 'string'
-  )) throw new Error('Ficha de Eblis incompleta.');
-
   const sheet = parse(document);
   const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats }[character.id] ?? generalStats;
   const totals = statsFor(sheet);
@@ -180,6 +174,7 @@ export function projectWatchSheet(character, document) {
 
 function detail(label) {
   const section = el('details', null, 'watch-sheet-section');
+  section.dataset.watchSection = label;
   section.append(el('summary', label));
   return section;
 }
@@ -229,7 +224,36 @@ function skillTable(rows) {
   return table;
 }
 
-export function renderWatchSheet(container, character, projection) {
+function replaceProjection(container, fragments, preserveReading) {
+  const dialog = preserveReading ? container.closest('dialog[open]') : null;
+  if (!dialog) {
+    container.replaceChildren(...fragments);
+    return;
+  }
+  const sections = Array.from(container.querySelectorAll(':scope > [data-watch-section]'));
+  const expanded = new Set(sections.filter(section => section.open).map(section => section.dataset.watchSection));
+  const focused = container.contains(document.activeElement) ? document.activeElement.closest('[data-watch-section]') : null;
+  const top = dialog.getBoundingClientRect().top;
+  const scroll = dialog.scrollTop;
+  const anchor = scroll > 0 ? sections.find(section => section.getBoundingClientRect().bottom > top) : null;
+  const offset = anchor ? anchor.getBoundingClientRect().top - top : 0;
+  const replacements = new Map();
+  for (const section of fragments.filter(element => element.hasAttribute('data-watch-section'))) {
+    section.open = expanded.has(section.dataset.watchSection);
+    replacements.set(section.dataset.watchSection, section);
+  }
+
+  container.replaceChildren(...fragments);
+  if (focused) {
+    const summary = replacements.get(focused.dataset.watchSection)?.firstElementChild;
+    (summary ?? dialog.querySelector('button')).focus({ preventScroll: true });
+  }
+  dialog.scrollTop = scroll;
+  const replacement = anchor && replacements.get(anchor.dataset.watchSection);
+  if (replacement) dialog.scrollTop += replacement.getBoundingClientRect().top - dialog.getBoundingClientRect().top - offset;
+}
+
+export function renderWatchSheet(container, character, projection, { preserveReading = false } = {}) {
   const { life, lifeMax, corruption, corruptionMax, defense, dodge, block, speed, proficiency,
     level, conditionDetail, conditions, notes, identification, attributes: attributeValues,
     skills: skillRows, resources, classAbilities, classDogmas, entries, vigor } = projection;
@@ -273,5 +297,5 @@ export function renderWatchSheet(container, character, projection) {
   }
   container.classList.add('watch-sheet-content');
   container.dataset.theme = character.theme;
-  container.replaceChildren(...fragments);
+  replaceProjection(container, fragments, preserveReading);
 }

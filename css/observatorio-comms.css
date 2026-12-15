@@ -41,7 +41,8 @@
 .watch-comms button:disabled { opacity: .58; cursor: default; }
 .watch-comms :focus-visible { outline: 2px solid #ffdfff; outline-offset: 2px; }
 #watch-comms-send { background: #dec3eb; color: #25192c; font-weight: 650; }
-#watch-comms-audience, #watch-comms-status, #watch-comms-empty { color: #dccbe6; margin: 0; font-size: .83rem; }
+#watch-comms-audience, #watch-comms-status, #watch-comms-connection, #watch-comms-empty { color: #dccbe6; margin: 0; font-size: .83rem; }
+#watch-comms-connection:not(:empty) { margin-top: .65rem; }
 .watch-comms-history { border-top: 1px solid #b99dc97d; }
 .watch-comms-history summary { cursor: pointer; min-height: 44px; align-content: center; font-weight: 650; }
 #watch-comms-list, .watch-message-receipts { list-style: none; margin: 0; padding: 0; }
@@ -51,6 +52,7 @@
 .watch-message > header strong { font-size: .75rem; }
 .watch-message-body { white-space: pre-wrap; overflow-wrap: anywhere; margin: .32rem 0 .57rem; }
 .watch-message-receipts { display: flex; flex-wrap: wrap; gap: .22rem .7rem; font-size: .76rem; color: #e2cfe9; }
+.watch-comms-pager:not([hidden]) { display: flex; flex-wrap: wrap; gap: .55rem; margin-block-start: .75rem; }
 @media (max-width: 365px) {
   .watch-comms-fields { grid-template-columns: 1fr; }
 }

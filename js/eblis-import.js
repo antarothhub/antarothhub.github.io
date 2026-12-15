@@ -158,6 +158,20 @@ export function normalizeEblis(value) {
   return { ...defaults, ...data };
 }
 
+// A leitura da nuvem e do Observatório exige um documento versionado completo.
+export function normalizeSyncedEblis(data) {
+  const maps = ['identification', 'resources', 'attributes', 'vigorByLevel',
+    'skills', 'overrides', 'dogmas', 'death', 'rites'];
+  if (!isObject(data) || data.eblisVersion !== sheetVersion || maps.some(key => !isObject(data[key])) ||
+      !Number.isSafeInteger(data.resources.level) || !Number.isSafeInteger(data.resources.corruption) ||
+      (data.resources.life !== null && !Number.isSafeInteger(data.resources.life)) ||
+      attributes.some(key => !Number.isSafeInteger(data.attributes[key])) ||
+      !Array.isArray(data.entries) || typeof data.notes !== 'string' || typeof data.conditions !== 'string') {
+    throw new SheetError('INVALID_DATA', 'Ficha de Eblis incompleta ou inválida.');
+  }
+  return normalizeEblis(data);
+}
+
 export async function inspectEblisFile(file) {
   if (!file || file.size > 4 * 1024 * 1024) throw new SheetError('INVALID_BACKUP', 'Selecione um arquivo de até 4 MiB.');
   let text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());

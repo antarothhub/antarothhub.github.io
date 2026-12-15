@@ -141,6 +141,8 @@ class LuccisIntegrationTest(unittest.TestCase):
             expect(player.locator(".inbox-body")).to_have_text("Recado fictício para Luccis")
             player.get_by_role("button", name="Confirmar leitura").click()
             expect(player.locator(".inbox-read")).to_have_text("Leitura confirmada")
+            # Retornar à Câmara solicita uma atualização sem esperar o próximo ciclo periódico.
+            observer.evaluate("window.dispatchEvent(new Event('focus'))")
             expect(observer.locator("#watch-comms-list")).to_contain_text("Luccis · Leitura confirmada", timeout=12000)
             self.assertEqual(fixture.sql("select revision from public.antaroth_sheets where character_id='luccis'"), "1")
 

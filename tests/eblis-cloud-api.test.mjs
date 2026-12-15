@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEblisCloud, EBLIS_AUTH_IDENTIFIER } from '../js/eblis-cloud-api.js';
 import { newSheet } from '../js/eblis-rules.js';
+import { createWatchApi } from '../js/observatorio-api.js';
 
 const account = '00000000-0000-4000-8000-000000000001';
 const another = '00000000-0000-4000-8000-000000000002';
@@ -266,4 +267,53 @@ test('Configuration rejects privileged keys and remote HTTP URLs', () => {
   assert.throws(() => createEblisCloud({ ...config, authURL: 'https://elsewhere.example.test' }));
   assert.throws(() => createEblisCloud({ ...config, url: 'http://localhost:54321',
     publishableKey: 'a.' + btoa('{"role":"service_role"}') + '.b' }));
+});
+
+test('Inbox pagination uses the authenticated sheet and falls back only when the RPC is absent', async t => {
+  const pagePath = '/rest/v1/rpc/antaroth_comms_inbox_page';
+  const legacyPath = '/rest/v1/rpc/antaroth_comms_inbox';
+  const calls = [];
+  let pageResponse = () => Response.json({ code: 'PGRST202' }, { status: 403 });
+  mock(t, async (path, { body, headers }) => {
+    if (path === '/auth/v1/token') return Response.json(token());
+    assert.equal(headers.Authorization, 'Bearer access-one');
+    calls.push([path, body]);
+    return path === pagePath ? pageResponse() : Response.json([]);
+  });
+  const cloud = createEblisCloud(config);
+  await cloud.login('fictícia');
+  const page = { number: 0, tag: 'summary-tag' };
+  const summary = { p_character_id: 'eblis', p_page: 0, p_known: 'summary-tag' };
+  const legacy = { p_character_id: 'eblis' };
+  await assert.rejects(cloud.messages(account, undefined, page), { code: 'ACCESS_DENIED' });
+  assert.deepEqual(calls, [[pagePath, summary]]);
+  pageResponse = () => Response.json({ code: 'PGRST202' }, { status: 404 });
+  assert.deepEqual(await cloud.messages(account, undefined, page), []);
+  assert.deepEqual(await cloud.messages(account, undefined, page), []);
+  assert.deepEqual(calls.slice(1), [[pagePath, summary], [legacyPath, legacy], [legacyPath, legacy]]);
+});
+
+test('The Observatory sends known revisions and remembers the supported legacy signature', async t => {
+  const calls = [];
+  mock(t, async (path, { body, headers }) => {
+    assert.equal(path, '/rest/v1/rpc/antaroth_observe_sheets');
+    assert.equal(headers.Authorization, 'Bearer watch');
+    calls.push(body);
+    if (calls.length === 1) return Response.json({ code: 'PGRST202' }, { status: 403 });
+    if (!body.p_include_becky) return Response.json({ code: 'PGRST202' }, { status: 404 });
+    return Response.json([]);
+  });
+  const api = createWatchApi({ ...config, becky: true });
+  const session = { access: 'watch' };
+  const ids = ['nyara', 'becky'];
+  const known = { nyara: 3 };
+  const read = () => api.read(session, undefined, ids, known);
+  const conditional = { p_character_ids: ids, p_known_revisions: known };
+  await assert.rejects(read(), { status: 403 });
+  assert.deepEqual(calls, [conditional]);
+  assert.deepEqual(await read(), []);
+  assert.deepEqual(await read(), []);
+  assert.deepEqual(calls.slice(1), [
+    conditional, { p_character_ids: ids }, { p_include_becky: true }, { p_include_becky: true },
+  ]);
 });

@@ -1,6 +1,12 @@
-const pollMilliseconds = 8000;
+const pollMilliseconds = 30000;
+const pageSize = 20;
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const kinds = new Set(['general', 'individual', 'reminder']);
+
+function accessLost(error) {
+  return error.code === 'ACCESS_DENIED' || error.code === 'SESSION_EXPIRED' ||
+    error.status === 401 || error.status === 403;
+}
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -22,6 +28,27 @@ function messageRows(rows) {
     result.set(row.id, row);
   }
   return result;
+}
+
+function inboxPage(response, page) {
+  if (Array.isArray(response)) {
+    const offset = Math.max(0, page - 1) * pageSize;
+    const all = [...messageRows(response).values()];
+    const unread = all.filter(row => row.read_at === null);
+    return {
+      messages: page ? all.slice(offset, offset + pageSize) : [],
+      has_more: page > 0 && all.length > offset + pageSize,
+      unread: unread.length,
+      newest_unread: unread.reduce((latest, row) => Date.parse(row.created_at) > (Date.parse(latest) || 0) ? row.created_at : latest, null),
+    };
+  }
+  if (response?.unchanged === true) return response;
+  if (response?.page !== page || !Number.isInteger(response.unread) || response.unread < 0 ||
+      typeof response.has_more !== 'boolean' || typeof response.tag !== 'string' ||
+      (response.newest_unread !== null && !Number.isFinite(Date.parse(response.newest_unread)))) {
+    throw new TypeError('Resposta de mensagens inválida.');
+  }
+  return response;
 }
 
 export function mountCharacterComms(cloud) {
@@ -66,7 +93,13 @@ export function mountCharacterComms(cloud) {
   const status = element('p', 'inbox-status');
   status.setAttribute('role', 'status');
   const list = element('ul', 'inbox-list');
-  dialog.append(header, status, list);
+  const pager = element('div', 'inbox-pager');
+  const newer = element('button', '', 'Mais recentes');
+  const older = element('button', '', 'Mais antigas');
+  newer.type = older.type = 'button';
+  pager.hidden = true;
+  pager.append(newer, older);
+  dialog.append(header, status, list, pager);
   document.body.append(toast, dialog);
 
   let scope;
@@ -74,9 +107,19 @@ export function mountCharacterComms(cloud) {
   let pending = false;
   let readPending = new Set();
   let loaded = false;
+  let summaryLoaded = false;
   let stale = false;
+  let networkEpoch = 0;
+  let receiptEpoch = 0;
   let readFailed = false;
   let rows = new Map();
+  let unread = 0;
+  let newestUnread = null;
+  let displayedPage = 1;
+  let requestedPage = 1;
+  let pageTag = null;
+  let summaryTag = null;
+  let hasMore = false;
   let toastTimer;
 
   function closeDialog() {
@@ -88,10 +131,15 @@ export function mountCharacterComms(cloud) {
     scope = null;
     pending = false;
     readPending = new Set();
-    loaded = false;
+    loaded = summaryLoaded = false;
     stale = false;
     readFailed = false;
     rows = new Map();
+    unread = 0;
+    newestUnread = pageTag = summaryTag = null;
+    displayedPage = requestedPage = 1;
+    hasMore = false;
+    updatePager();
     clearTimeout(toastTimer);
     toast.textContent = '';
     trigger.hidden = true;
@@ -114,19 +162,34 @@ export function mountCharacterComms(cloud) {
   }
 
   function renderStatus() {
-    const unread = Array.from(rows.values()).filter(row => row.read_at === null).length;
-    count.hidden = unread === 0;
-    count.textContent = unread > 99 ? '99+' : String(unread);
-    countDescription.textContent = unread === 1 ? '1 mensagem não lida.' : unread + ' mensagens não lidas.';
-    if (readFailed) status.textContent = 'Não foi possível confirmar a leitura. Tente novamente.';
-    else if (stale) status.textContent = 'Sem conexão com as mensagens. Tente novamente quando a rede voltar.';
-    else if (!loaded) status.textContent = 'Consultando mensagens…';
-    else if (!rows.size) status.textContent = 'Nenhuma mensagem recebida.';
-    else status.textContent = countDescription.textContent;
+    const badge = unread > 99 ? '99+' : String(unread);
+    const description = unread === 1 ? '1 mensagem não lida.' : unread + ' mensagens não lidas.';
+    if (count.hidden !== (unread === 0)) count.hidden = unread === 0;
+    if (count.textContent !== badge) count.textContent = badge;
+    if (countDescription.textContent !== description) countDescription.textContent = description;
+    let message = description;
+    if (stale) message = loaded ? 'Sem conexão com as mensagens. Últimas mensagens disponíveis.'
+      : 'Sem conexão com as mensagens. Tente novamente quando a rede voltar.';
+    else if (readFailed) message = 'Não foi possível confirmar a leitura. Tente novamente.';
+    else if (!loaded) message = 'Consultando mensagens…';
+    else if (!rows.size) message = 'Nenhuma mensagem recebida.';
+    if (status.textContent !== message) status.textContent = message;
+  }
+
+  function updatePager() {
+    const active = document.activeElement;
+    pager.hidden = displayedPage === 1 && !hasMore;
+    newer.disabled = displayedPage === 1 || stale;
+    older.disabled = !hasMore || stale;
+    if ((active === newer || active === older) && (active.disabled || pager.hidden)) {
+      const available = pager.hidden || stale ? close : newer.disabled ? older : newer;
+      available.focus({ preventScroll: true });
+    }
   }
 
   function renderMessages() {
     renderStatus();
+    updatePager();
     if (!dialog.open) return;
     const expanded = new Set(Array.from(list.querySelectorAll('details[open]'), item => item.dataset.messageId));
     const active = document.activeElement;
@@ -178,33 +241,60 @@ export function mountCharacterComms(cloud) {
     }
     pending = true;
     const operation = scope;
+    const epoch = networkEpoch;
+    const receipt = receiptEpoch;
+    const page = dialog.open ? requestedPage : 0;
+    const currentTag = page === 0 ? summaryTag : page === displayedPage ? pageTag : null;
     try {
-      const next = messageRows(await cloud.messages(operation.account, operation.controller.signal));
-      if (!sessionCurrent(operation)) return;
-      let changed = !loaded || stale || next.size !== rows.size;
-      let incoming = false;
-      for (const [id, row] of next) {
-        const prior = rows.get(id);
-        // Uma consulta solicitada antes da confirmação pode chegar depois dela.
-        if (prior?.read_at && row.read_at === null) row.read_at = prior.read_at;
-        if (!prior || row.pinned !== prior.pinned || row.read_at !== prior.read_at) changed = true;
-        if (!prior && row.read_at === null) incoming = true;
+      const result = inboxPage(await cloud.messages(operation.account, operation.controller.signal, {
+        number: page, tag: currentTag,
+      }), page);
+      if (!sessionCurrent(operation) || epoch !== networkEpoch || receipt !== receiptEpoch) return;
+      if (page !== (dialog.open ? requestedPage : 0)) return;
+      let changed = stale;
+      if (!result.unchanged) {
+        if (summaryLoaded && (result.unread > unread || (result.unread &&
+            Date.parse(result.newest_unread) > (Date.parse(newestUnread) || 0)))) notify();
+        unread = result.unread;
+        newestUnread = result.newest_unread;
+        summaryLoaded = true;
+        if (page === 0) summaryTag = result.tag ?? null;
+        else {
+          const next = messageRows(result.messages);
+          if (page > 1 && !next.size) {
+            requestedPage = page - 1;
+            return;
+          }
+          changed ||= !loaded || page !== displayedPage || next.size !== rows.size ||
+            [...next.values()].some(row => !rows.has(row.id) || row.pinned !== rows.get(row.id).pinned ||
+              row.read_at !== rows.get(row.id).read_at);
+          displayedPage = page;
+          pageTag = result.tag ?? null;
+          hasMore = result.has_more;
+          rows = next;
+          loaded = true;
+        }
       }
-      if (loaded && incoming) notify();
-      rows = next;
-      loaded = true;
       stale = false;
       if (changed) renderMessages();
+      else renderStatus();
     } catch (error) {
-      if (!sessionCurrent(operation)) return;
-      if (error.status === 401 || error.status === 403) {
+      if (!sessionCurrent(operation) || epoch !== networkEpoch || receipt !== receiptEpoch) return;
+      if (accessLost(error)) {
         clear();
         return;
       }
+      if (page !== (dialog.open ? requestedPage : 0)) return;
       stale = true;
+      requestedPage = displayedPage;
       renderMessages();
     } finally {
-      if (scope === operation) pending = false;
+      if (scope === operation) {
+        pending = false;
+        updatePager();
+        if (navigator.onLine && (epoch !== networkEpoch || receipt !== receiptEpoch ||
+            (!stale && page !== (dialog.open ? requestedPage : 0)))) void pull();
+      }
     }
   }
 
@@ -218,11 +308,17 @@ export function mountCharacterComms(cloud) {
       const result = await cloud.confirmMessage(id, operation.account, operation.controller.signal);
       if (!sessionCurrent(operation)) return;
       if (result?.id !== id || !Number.isFinite(Date.parse(result.read_at))) throw new TypeError('Resposta de leitura inválida.');
+      receiptEpoch++;
+      pageTag = summaryTag = null;
       const row = rows.get(id);
-      if (row) rows.set(id, { ...row, read_at: result.read_at });
+      if (row?.read_at === null) {
+        rows.set(id, { ...row, read_at: result.read_at });
+        unread = Math.max(0, unread - 1);
+      }
+      void pull();
     } catch (error) {
       if (!sessionCurrent(operation)) return;
-      if (error.status === 401 || error.status === 403) {
+      if (accessLost(error)) {
         clear();
         return;
       }
@@ -244,6 +340,13 @@ export function mountCharacterComms(cloud) {
     pull();
   }
 
+  function changePage(step) {
+    requestedPage = displayedPage + step;
+    void pull();
+  }
+
+  newer.addEventListener('click', () => changePage(-1));
+  older.addEventListener('click', () => changePage(1));
   trigger.addEventListener('click', () => {
     if (!scope || !sessionCurrent(scope) || dialog.open) return;
     dialog.showModal();
@@ -254,11 +357,18 @@ export function mountCharacterComms(cloud) {
   close.addEventListener('click', closeDialog);
   dialog.addEventListener('close', () => {
     list.replaceChildren();
+    void pull();
     if (!trigger.hidden && document.activeElement === document.body) trigger.focus();
   });
   cloud.onSessionChange(followSession);
   window.addEventListener('online', pull);
-  window.addEventListener('offline', pull);
+  window.addEventListener('focus', pull);
+  window.addEventListener('offline', () => {
+    networkEpoch++;
+    if (!scope) return;
+    stale = true;
+    renderMessages();
+  });
   document.addEventListener('visibilitychange', pull);
   window.addEventListener('pagehide', () => {
     alive = false;

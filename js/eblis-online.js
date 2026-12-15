@@ -1,3 +1,4 @@
+import { prepareOffline } from './offline-readiness.js';
 import { buildOfflineHTML } from './eblis-export.js';
 import { elementSnapshot, normalizeEblis } from './eblis-import.js';
 import { mountEblis } from './eblis-page.js';
@@ -26,6 +27,7 @@ if (eblisCloudConfig) {
       readLocal: () => loadSheet(id),
       replace: data => report.replaceSheet?.(data),
       report: status => report(status),
+      hasUnscheduledDraft: () => report.hasUnscheduledDraft?.() === true,
     });
     cached = await pilot.restoreVisit();
   } catch (error) {
@@ -54,11 +56,7 @@ if (pilotError) {
   message.textContent = 'Não foi possível iniciar a sincronização. A ficha local continua disponível.';
   message.hidden = false;
 }
-if (pilot && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(new URL('eblis-offline-worker.js', root)).catch(() => {
-    console.info('A ficha pode continuar na aba atual. A abertura offline não pôde ser preparada.');
-  });
-}
+void prepareOffline(root);
 
 try {
   if ((await getPreference('reduceMotion')) === true) document.documentElement.dataset.motion = 'reduced';

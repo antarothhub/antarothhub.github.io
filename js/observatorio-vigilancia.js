@@ -6,7 +6,6 @@ import { createWatchApi } from './observatorio-api.js';
 import { mountWatchComms } from './observatorio-comms.js';
 import { projectWatchSheet, renderWatchSheet } from './observatorio-sheet-view.js';
 
-const visibleIds = new Set(['eblis', 'nyara', 'lexoh', 'luccis', 'becky']);
 const roster = new Map(characters.map(character => [
   character.id, character.id === 'nyara' ? { ...character, theme: 'jade' } : character,
 ]));
@@ -14,21 +13,32 @@ const chamberUrl = new URL('../observatorio/camara/index.html', import.meta.url)
 const clock = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'medium' });
 const sameAccess = status => [400, 401, 403].includes(status);
 
-function rowsOf(payload) {
-  if (!Array.isArray(payload) || payload.length > visibleIds.size) throw new Error('Resposta inválida.');
+function rowsOf(payload, visibleIds, previous = new Map()) {
+  if (!Array.isArray(payload)) throw new Error('Resposta inválida.');
   const result = new Map();
   for (const row of payload) {
-    const { character_id: id, document, schema_version: version, revision, updated_at: updatedAt } = row;
-    if (!visibleIds.has(id) || result.has(id) || !Number.isSafeInteger(revision) || revision < 0 ||
-        (revision === 0 && document !== null) || (revision > 0 && (document === null || !Number.isFinite(Date.parse(updatedAt))))) {
+    if (!row || typeof row.character_id !== 'string') throw new Error('Resposta inválida.');
+    const { character_id: id, document, schema_version: version, revision, updated_at: updatedAt, unchanged } = row;
+    if (!visibleIds.has(id)) continue;
+    if (result.has(id) || !Number.isSafeInteger(revision) || revision < 0 ||
+        (unchanged !== undefined && typeof unchanged !== 'boolean') ||
+        (revision === 0 && document !== null) || (revision > 0 && (!Number.isFinite(Date.parse(updatedAt)) ||
+          (unchanged ? document !== null : document == null)))) {
       throw new Error('Resposta inválida.');
     }
-    try {
-      const sheet = revision > 0 && version === 1 ? projectWatchSheet(roster.get(id), document) : null;
-      result.set(id, { sheet, revision, updatedAt, unsupported: revision > 0 && !sheet });
-    } catch {
-      result.set(id, { sheet: null, revision, updatedAt, unsupported: true });
+    const cached = previous.get(id);
+    const matches = cached?.revision === revision && cached.version === version && cached.updatedAt === updatedAt;
+    if (unchanged && (!matches || revision === 0)) throw new Error('A resposta não corresponde à ficha em memória.');
+    if (matches) {
+      result.set(id, cached);
+      continue;
     }
+    let sheet = null;
+    if (revision > 0 && version === 1) {
+      try { sheet = projectWatchSheet(roster.get(id), document); }
+      catch { /* A ficha fica indisponível quando a projeção desconhece o formato. */ }
+    }
+    result.set(id, { sheet, revision, version, updatedAt, unsupported: revision > 0 && !sheet });
   }
   return result;
 }
@@ -66,9 +76,9 @@ export async function prepareWatch(host, lockEntrance) {
   const find = id => host.querySelector('#' + id);
   const space = find('reef-water');
   const canvas = find('reef-flow');
-  for (const id of ['luccis', 'becky']) {
-    if (observerConfig[id] !== true) continue;
-    const dormant = space.querySelector(`[data-character="${id}"]`);
+  for (const dormant of space.querySelectorAll('[data-character]')) {
+    const id = dormant.dataset.character;
+    if (!roster.has(id) || observerConfig[id] !== true) continue;
     const node = parsed.createElement('button');
     node.type = 'button';
     node.dataset.observe = id;
@@ -85,6 +95,8 @@ export async function prepareWatch(host, lockEntrance) {
     dormant.remove();
   }
   const nodes = Array.from(space.querySelectorAll('[data-observe], [data-character]'));
+  const visibleIds = new Set(nodes.map(node => node.dataset.observe).filter(id => roster.has(id)));
+  const characterIds = [...visibleIds];
   for (const node of nodes) node.firstElementChild.append(createSeal(roster.get(node.dataset.observe || node.dataset.character)));
   // Opened only after the server confirms the dedicated read permission.
   let paint;
@@ -113,7 +125,7 @@ export async function prepareWatch(host, lockEntrance) {
   let rows = new Map();
   let stale = false;
   let initial = true;
-  let shownRevision = null;
+  let shownSheet = null;
   const comms = observerConfig.communications === true
     ? mountWatchComms(host, { request: communicate, selected: () => active, roster })
     : null;
@@ -154,10 +166,10 @@ export async function prepareWatch(host, lockEntrance) {
     if (!sheet) {
       if (dialog.open) dialog.close();
       content.replaceChildren();
-      shownRevision = null;
-    } else if (dialog.open && shownRevision !== current.revision) {
-      renderWatchSheet(content, roster.get(active), sheet);
-      shownRevision = current.revision;
+      shownSheet = null;
+    } else if (dialog.open && shownSheet !== sheet) {
+      renderWatchSheet(content, roster.get(active), sheet, { preserveReading: true });
+      shownSheet = sheet;
     }
   }
 
@@ -240,11 +252,15 @@ export async function prepareWatch(host, lockEntrance) {
     reading = true;
     try {
       const current = await getLiveSession(operation);
-      const next = rowsOf(await api.read(current, operation.signal));
+      const knownRevisions = Object.fromEntries(Array.from(rows, ([id, row]) =>
+        [id, [row.revision, row.version, row.updatedAt]]));
+      const payload = await api.read(current, operation.signal, characterIds, knownRevisions);
       if (scope !== operation) return;
+      const next = rowsOf(payload, visibleIds, rows);
+      const refresh = stale || rows.get(active) !== next.get(active);
       rows = next;
       stale = false;
-      render();
+      if (refresh) render();
     } catch (error) {
       if (scope !== operation) return;
       if (sameAccess(error.status)) lock('A sessão ou a autorização expirou. Informe sua senha novamente.', true);
@@ -266,13 +282,13 @@ export async function prepareWatch(host, lockEntrance) {
   openSheet.addEventListener('click', () => {
     if (!session || Date.now() >= session.expiresAt || !rows.get(active)?.sheet) return;
     renderWatchSheet(content, roster.get(active), rows.get(active).sheet);
-    shownRevision = rows.get(active).revision;
+    shownSheet = rows.get(active).sheet;
     dialog.showModal();
     close.focus();
   });
   dialog.addEventListener('close', () => {
     content.replaceChildren();
-    shownRevision = null;
+    shownSheet = null;
     if (!host.hidden && !openSheet.disabled && document.activeElement === document.body) openSheet.focus({ preventScroll: true });
   });
   find('watch-signout').addEventListener('click', () => lock('Sessão encerrada.', true));
@@ -295,7 +311,7 @@ export async function prepareWatch(host, lockEntrance) {
       let pending;
       try {
         pending = await api.login(password, operation.signal);
-        const authorized = rowsOf(await api.read(pending, operation.signal));
+        const authorized = rowsOf(await api.read(pending, operation.signal, characterIds), visibleIds);
         if (scope !== operation) throw new Error('Operação interrompida.');
         rows = authorized;
         setSession(pending);

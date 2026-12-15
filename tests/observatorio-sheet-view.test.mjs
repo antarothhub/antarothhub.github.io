@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { characters } from '../data/characters.js';
 import { newSheet, skills } from '../js/eblis-rules.js';
+import { newBecky } from '../js/becky-rules.js';
+import { newLuccis } from '../js/luccis-rules.js';
 import { newLexoh } from '../js/lexoh-rules.js';
 import { newNyara } from '../js/nyara-rules.js';
 import { projectWatchSheet } from '../js/observatorio-sheet-view.js';
@@ -129,4 +131,27 @@ test('Lexo’h: a projeção considera Celeridade e recalcula a partir do desloc
   const increased = project('lexoh', document);
   assert.equal(increased.speed, 15);
   assert.doesNotMatch(increased.condition ?? '', /sobrecarg/i);
+});
+
+test('a projeção acompanha o contrato de leitura de cada ficha sem apagar campos legados', () => {
+  const cases = [['eblis', newSheet], ['nyara', newNyara], ['lexoh', newLexoh], ['luccis', newLuccis], ['becky', newBecky]];
+  for (const [index, [id, create]] of cases.entries()) {
+    const document = create();
+    const laterMarkers = cases.slice(index + 1);
+    for (const [laterId] of laterMarkers) document[laterId + 'Version'] = 1;
+    document.campanhaLegada = { valor: 'registro fictício' };
+    if (id === 'nyara') {
+      document.entries = [{ id: 'habilidade-antiga', kind: 'ability', name: 'Habilidade da Nyara',
+        description: 'Texto personalizado', ajusteLegado: { valor: 2 } }];
+    }
+    const original = structuredClone(document);
+    const view = project(id, document);
+    if (id === 'nyara') {
+      assert.equal(view.entries.get('Habilidades e registros')[0].description, 'Texto personalizado');
+    }
+    assert.deepEqual(document, original);
+    assert.throws(() => project(id, { ...document, [id + 'Version']: 2 }));
+    if (index > 0) assert.throws(() => project(id, { ...document, eblisVersion: 1 }));
+  }
+  assert.throws(() => project('eblis', { eblisVersion: 1 }));
 });

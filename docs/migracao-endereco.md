@@ -27,13 +27,17 @@ git push https://github.com/antarothhub/antarothhub.github.io.git main:refs/head
 gh run list --repo antarothhub/antarothhub.github.io --workflow pages.yml --branch main --limit 1
 ```
 
-No endereço oficial, abra as quatro fichas pela roda, confira login e revisão da nuvem e teste a reabertura offline com o cache v12. Alice pode consultar as quatro fichas e conferir os destinatários de Comunicações. Mantenha a publicação antiga disponível durante a transição.
+No endereço oficial, abra as cinco fichas pela roda, confira login e revisão da nuvem e teste a reabertura offline com o cache da revisão publicada. Alice pode consultar as cinco fichas concedidas e conferir os destinatários de Comunicações. Mantenha a publicação antiga disponível durante a transição.
 
 ## 3. Encerrar a transição
 
-O encerramento exige confirmação de cada jogador e autorização posterior. Até lá, mantenha o repositório legado e o Pages anterior disponíveis. [Despublicar Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site) · [Arquivar repositórios](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories)
+1. **Levantar os perfis ainda em uso.** Confirme com cada jogador quais navegadores, perfis e dispositivos ainda editaram no legado. Mantenha um registro privado de conclusão por perfil e dispositivo, sem credenciais ou conteúdo de ficha no Git.
+2. **Esvaziar a fila com evidência.** Em cada perfil legado, confirme a gravação local e a sincronização com a nuvem. Se houver falha de quota, conflito ou edição sem confirmação, preserve a aba, tente salvar e exporte um JSON atual antes de sair. Registre o estado e concilie no endereço oficial com a conta correta. Uma fila pendente ou um perfil sem acesso bloqueia o encerramento até haver uma cópia recuperável e decisão do jogador.
+3. **Validar a cópia recuperável.** Abra o JSON na prévia de importação e o HTML autônomo em ambiente local. Confira a última alteração e mantenha as duas cópias fora do Git. Os arquivos de ficha não transferem a fila, a conta, o histórico do IndexedDB ou preferências. Preserve o perfil legado se houver revisões locais relevantes. Compare a última revisão esperada no endereço oficial e teste a sincronização e a reabertura offline.
+4. **Trocar os atalhos e obter aprovação.** Oriente o uso do endereço oficial após a validação de cada jogador. Mantenha o Pages anterior e o repositório disponíveis enquanto houver pendências. Redirecionar a página não transfere o armazenamento entre origens.
+5. **Encerrar em uma operação autorizada.** Após confirmação de todos os perfis, registre a revisão estável do legado e o procedimento para reativá-la. Despublique o Pages legado em uma etapa manual aprovada. Confirme o endereço oficial com as cinco fichas e acompanhe o período de reversão acordado com os jogadores. O arquivamento do repositório legado exige uma decisão posterior.
 
-Durante a transição, em caso de regressão, retome o uso do endereço antigo e preserve as edições feitas no novo. Os dois endereços usam a mesma ficha remota e suas próprias filas locais.
+Se uma edição pendente reaparecer, reative temporariamente o Pages no endereço original para recuperar o perfil afetado. Preserve as edições realizadas no endereço oficial e resolva divergências pela comparação de versões antes de enviar qualquer alteração da origem antiga. Os dois endereços usam a mesma ficha remota e filas locais independentes. [Despublicar Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/unpublishing-a-github-pages-site) · [Arquivar repositórios](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories)
 
 ## Validação local na raiz
 
