@@ -29,6 +29,14 @@ Para manter uma instância descartável ativa em testes manuais, execute `python
 
 A validação usa Auth e PostgREST reais com um roteador local no lugar do gateway hospedado. Confirme o gateway e o comportamento da sessão em Android e iOS físicos antes da publicação.
 
+## Ensaiar a implantação pela CLI
+
+Para verificar a estabilização pelo mesmo caminho de envio usado no projeto oficial, informe o binário Supabase CLI 2.111.0 e aponte os binários do PostgreSQL para a versão 17.12. A suíte usa uma cópia temporária das migrações e um PostgreSQL descartável acessível em loopback com senha fictícia. Ela executa `db push` nos cenários completo sobre a v14 e de retomada após a migração de escopo. Também verifica o registro oficial simulado, a preservação de dados e ACLs, a leitura pelos contratos anteriores e a inexistência de reaplicação. [Teste da CLI](../tests/test_supabase_cli_rollout.py)
+
+```sh
+ANTAROTH_TEST_SUPABASE_CLI="$(command -v supabase)" python3 -B tests/test_supabase_cli_rollout.py -v
+```
+
 ## Cadastrar e vincular Eblis no projeto oficial
 
 O projeto `wpyisckkgqfqxeixjpqc` já tem as migrações registradas e o cadastro público e anônimo desativado. A exceção ao backup inicial foi autorizada após a confirmação de que o projeto estava vazio. Para futuras mudanças, confirme um backup recuperável antes de modificar o banco. [Backups do banco](https://supabase.com/docs/guides/platform/backups)

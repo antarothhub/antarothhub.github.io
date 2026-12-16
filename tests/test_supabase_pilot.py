@@ -61,8 +61,9 @@ def wait_for(predicate):
 
 
 class Fixture:
-    def __init__(self, through=None):
+    def __init__(self, through=None, *, tcp=False):
         self.through = through
+        self.tcp = tcp
 
     def __enter__(self):
         self.cleanup = ExitStack()
@@ -92,12 +93,14 @@ class Fixture:
         self.anon = self.token({"role": "anon", "exp": int(time.time()) + 3600})
         self.admin = self.token({"role": "service_role", "exp": int(time.time()) + 3600})
 
-        run([self.pg / "initdb", "-D", self.cluster, "--auth-local=trust", "--auth-host=reject",
+        host_auth = "scram-sha-256" if self.tcp else "reject"
+        listen_address = "127.0.0.1" if self.tcp else ""
+        run([self.pg / "initdb", "-D", self.cluster, "--auth-local=trust", f"--auth-host={host_auth}",
              "--username=postgres", "--encoding=UTF8", "--no-locale"],
             env=self.env, check=True, capture_output=True)
         pg_ctl = [self.pg / "pg_ctl", "-D", self.cluster]
         run([*pg_ctl, "-l", self.state / "postgres.log", "-o",
-             f"-k {self.socket} -h '' -p {self.ports['postgres']}", "-w", "start"],
+             f"-k {self.socket} -h '{listen_address}' -p {self.ports['postgres']}", "-w", "start"],
             env=self.env, check=True, capture_output=True)
         self.cleanup.callback(run, [*pg_ctl, "-m", "fast", "stop"],
                               env=self.env, capture_output=True)

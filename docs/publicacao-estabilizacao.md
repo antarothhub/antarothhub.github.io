@@ -31,6 +31,18 @@ supabase db push --linked
 
 Confira as versões registradas e execute novamente o inventário em somente leitura. A última versão esperada é `20261214122000`. Verifique que as atribuições dos papéis administrativos foram preservadas, que as quatro assinaturas novas seguem as ACLs esperadas e que as anteriores continuam presentes. Se uma migração falhar, preserve as etapas já registradas e confira o catálogo antes de qualquer nova tentativa. [Ordem e ACLs](operacao-supabase.md#migrações-locais-da-estabilização)
 
+### Retomada após a interrupção de 16/12/2026
+
+A consulta oficial em somente leitura encontrou `20261214120000` registrada e as assinaturas de escopo com as ACLs esperadas. As migrações `20261214121000` e `20261214122000` estão pendentes. O catálogo não contém a função de revisão, as quatro funções de paginação nem seu índice. As permissões, políticas e associações anteriores conferiram com o inventário prévio. Preserve o backup validado e essas referências de catálogo.
+
+A CLI 2.111.0 encerra o estado de `BEGIN ATOMIC` no `END` do `CASE`. No ensaio, enviou a definição da função truncada antes do `END` externo, provocando `SQLSTATE 42601`. A correção delimita por dólar o corpo SQL da função de revisão na migração pendente. A consulta, a assinatura e as ACLs seguem iguais. A migração já registrada e o arquivo de paginação foram preservados. [Separador da CLI 2.111.0](https://github.com/supabase/cli/blob/v2.111.0/apps/cli-go/pkg/parser/state.go#L191-L210) · [Migração corrigida](../supabase/migrations/20261214121000_antaroth_observatory_document_revisions.sql)
+
+1. Use a revisão local que contém a correção. Com a mesma credencial administrativa existente, execute `supabase db push --linked --dry-run` e confira que a lista contém somente `20261214121000` e `20261214122000`, nessa ordem.
+2. Quando a aplicação estiver autorizada e o plano corresponder, execute manualmente `supabase db push --linked`. Se houver erro, interrompa e confira o histórico e o catálogo antes de decidir como retomar.
+3. Confirme em somente leitura os dois novos registros, o índice da caixa, as assinaturas de leitura por revisão e paginação e a preservação das ACLs e associações anteriores. Só prossiga para o Pages depois dessa verificação. [Inventário](verificar-permissoes-supabase.sql)
+
+A CLI 2.111.0 foi usada em PostgreSQL 17.12 descartável para aplicar toda a estabilização sobre a v14 e para retomar a partir do escopo já registrado. A instalação do histórico completo a partir de Auth vazio com essa versão esbarrou no mesmo separador em `20261204120000`, que já está aplicada no oficial. Use a base v14 para o ensaio de retomada. [Teste de implantação](../tests/test_supabase_cli_rollout.py)
+
 ## 4. Publicar a revisão aprovada e fazer a conferência final
 
 Depois do aceite do banco, substitua `SHA_DA_CANDIDATA` pelo hash completo aprovado. Execute na raiz do repositório. O envio deve ser um avanço normal da `main`.
