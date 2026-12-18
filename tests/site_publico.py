@@ -8,13 +8,17 @@ from offline_manifest import stamp_offline_worker
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PLAYERS = ("eblis", "nyara", "lexoh", "luccis", "becky", "nacht")
+PLAYERS = ("eblis", "nyara", "lexoh", "luccis", "becky", "nacht", "zayn")
 PUBLIC_FILES = (
     ".nojekyll", "index.html", "eblis-offline-worker.js",
     "fichas/eblis.html", "fichas/nyara.html", "fichas/lexoh.html",
     "fichas/luccis.html", "assets/art/luccis-astrum.webp", "css/luccis.css",
     "fichas/becky.html", "assets/art/becky-vigilia.webp", "css/becky.css",
     "fichas/nacht.html", "css/nacht.css",
+    "fichas/zayn.html", "css/zayn.css", "js/zayn-page.js",
+    "js/zayn-online.js", "js/zayn-offline.js", "js/zayn-rules.js",
+    "js/zayn-cards.js", "js/zayn-catalog.js", "js/zayn-engraving.js",
+    "js/zayn-card-art.js", "js/zayn-cloud-config.js",
     "assets/art/fibra.webp", "assets/art/diagrama.webp", "assets/art/torres.webp",
     "assets/fonts/cormorant-garamond-latin.woff2", "assets/fonts/OFL-Cormorant-Garamond.txt",
     "assets/fonts/cinzel-latin.woff2", "assets/fonts/OFL-Cinzel.txt",
@@ -76,7 +80,7 @@ def prepare_release(site, mode):
         communications = "true" if messages else "false"
         (site / "observatorio/camara/config.js").write_text(
             "import { eblisOfficialConfig } from '../../js/eblis-cloud-config.js';\n"
-            f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}, luccis: true, becky: true, nacht: true }};\n",
+            f"export const observerConfig = {{ ...eblisOfficialConfig, communications: {communications}, luccis: true, becky: true, nacht: true, zayn: true }};\n",
             encoding="utf-8",
         )
 

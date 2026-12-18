@@ -151,7 +151,7 @@ class NachtActivationBrowserTest(unittest.TestCase):
             watch.goto(hub + "observatorio/?motion=still")
             watch.locator("#watch-password").fill(observer_password)
             watch.locator("#watch-enter").click()
-            expect(watch.locator("[data-observe]")).to_have_count(6)
+            expect(watch.locator("[data-observe]")).to_have_count(7)
             readonly = watch.get_by_role("dialog", name="Consulta somente leitura")
             for character, document in previous_documents.items():
                 watch.locator(f'[data-observe="{character}"]').tap()

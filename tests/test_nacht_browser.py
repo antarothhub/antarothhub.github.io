@@ -195,7 +195,7 @@ class NachtBrowserTest(unittest.TestCase):
             page.wait_for_function("Boolean(navigator.serviceWorker.controller)")
             self.assertEqual(page.evaluate("navigator.serviceWorker.ready.then(reg => reg.scope)"), self.host + "/antaroth/")
             generation = page.evaluate("caches.keys()")
-            self.assertTrue(any(key.endswith(":17") for key in generation))
+            self.assertTrue(any(key.endswith(":18") for key in generation))
             fill_number(page.locator("#hunger"), 2)
             expect(page.locator("#save-indicator")).to_have_text("Salvo")
             context.set_offline(True)

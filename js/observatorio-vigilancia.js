@@ -94,7 +94,7 @@ export async function prepareWatch(host, lockEntrance) {
     dormant.parentElement.before(node);
     dormant.remove();
   }
-  const nodes = Array.from(space.querySelectorAll('[data-observe], [data-character]'));
+  const nodes = Array.from(space.querySelectorAll('[data-observe], [data-character]:not([hidden])'));
   const visibleIds = new Set(nodes.map(node => node.dataset.observe).filter(id => roster.has(id)));
   const characterIds = [...visibleIds];
   for (const node of nodes) node.firstElementChild.append(createSeal(roster.get(node.dataset.observe || node.dataset.character)));

@@ -313,3 +313,10 @@ body.reef {
 @media (prefers-reduced-motion: reduce) {
   .reef-globe, .reef-organism-name { transition: none; }
 }
+
+.reef-organism--zayn { --rx: 52%; --ry: 84%; }
+.reef-spore--zayn[hidden] { display: none; }
+
+@media (max-width: 670px) {
+  .reef-organism--zayn { --rx: 19%; --ry: 22%; }
+}

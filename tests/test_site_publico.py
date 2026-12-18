@@ -36,14 +36,15 @@ class SitePublicoTest(unittest.TestCase):
                     mode_config = site / "observatorio/camara/config.js"
                     self.assertEqual(manifest["hashes"]["observatorio/camara/config.js"], sha256(mode_config.read_bytes()).hexdigest())
                     self.assertIn("observatorio/", manifest["hashes"])
-                    for character in ("luccis", "becky", "nacht"):
+                    for character in ("luccis", "becky", "nacht", "zayn"):
                         self.assertEqual(f"{character}: true" in config, mode != "fichas")
                     for path in ("fichas/luccis.html", "assets/art/luccis-astrum.webp", "js/luccis-abilities.js",
                                  "fichas/becky.html", "assets/art/becky-vigilia.webp", "css/becky.css",
                                  "js/becky-page.js", "js/becky-online.js", "js/becky-offline.js", "js/becky-rules.js",
                                  "js/becky-cloud-config.js", "fichas/nacht.html", "css/nacht.css", "js/nacht-online.js",
                                  "js/nacht-offline.js", "js/nacht-page.js", "js/nacht-rules.js", "js/nacht-class.js",
-                                 "js/nacht-texts.js", "js/nacht-cloud-config.js"):
+                                 "js/nacht-texts.js", "js/nacht-cloud-config.js", "fichas/zayn.html", "css/zayn.css",
+                                 "js/zayn-catalog.js", "js/zayn-card-art.js", "js/zayn-engraving.js", "js/zayn-cloud-config.js"):
                         self.assertTrue((site / path).is_file())
                         self.assertIn(path, manifest["hashes"])
                     self.assertNotIn("becky-carta.webp", worker)

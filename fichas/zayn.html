@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="oraculo" data-sheet="zayn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Zayn Ankhari | As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/character-symbol.css">
+  <link rel="stylesheet" href="../css/zayn.css">
+  <script type="module" src="../js/zayn-online.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#ficha">Pular para a ficha</a>
+  <main class="folio" id="ficha">
+    <header class="title-frame">
+      <div class="back-bar mast-inner"><a class="back" href="../" data-hub-link>‹ A roda</a></div>
+      <div><h1 id="zayn-title">Zayn Ankhari</h1><p>Cartomante</p></div>
+      <canvas class="emblem" width="520" height="260" aria-hidden="true"></canvas>
+      <label>Nível<input type="number" min="1" max="15" data-field="resources.level" inputmode="numeric"></label>
+    </header>
+    <nav class="folio-nav" aria-label="Seções da ficha">
+      <a href="#combate">Combate</a>
+      <a href="#arquetipos">Arquétipos</a>
+      <a href="#pericias">Perícias</a>
+      <a href="#inventario">Inventário</a>
+      <a href="#historia">História</a>
+      <a href="#arquivo">Arquivo</a>
+      <span class="save-indicator" id="save-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <div class="sheet-grid">
+
+        <section class="panel combat" aria-labelledby="combate">
+          <h2 id="combate" tabindex="-1">Combate</h2>
+          <dl class="vitals">
+            <div>
+              <dt>Vida</dt>
+              <dd>
+                <input class="sheet-number" type="number" aria-label="Vida atual" min="0" data-field="resources.life" placeholder="—">
+                <span aria-hidden="true">/</span>
+                <output id="life-maximum" aria-label="Vida máxima">—</output>
+              </dd>
+            </div>
+            <div>
+              <dt>Corrupção</dt>
+              <dd>
+                <input class="sheet-number" type="number" aria-label="Corrupção atual" min="0" data-field="resources.corruption" placeholder="—">
+                <span aria-hidden="true">/</span>
+                <output id="corruption-maximum" aria-label="Corrupção máxima">—</output>
+              </dd>
+            </div>
+          </dl>
+          <dl class="defenses">
+            <div><dt>Defesa</dt><dd id="defesa">—</dd></div>
+            <div><dt>Esquiva</dt><dd id="esquiva">—</dd></div>
+            <div><dt>Bloqueio</dt><dd id="bloqueio">—</dd></div>
+            <div><dt>Deslocamento</dt><dd id="deslocamento">—</dd></div>
+          </dl>
+          <p class="hint" id="combat-bp" hidden></p>
+          <p class="condition-note" id="critical" role="status" hidden></p>
+          <a class="resource-link" href="#recursos">Recursos da classe</a>
+          <details class="sheet-details">
+            <summary>Ajustes de combate</summary>
+            <div class="field-grid" id="combat-adjustments"></div>
+            <details id="vigor-history" hidden>
+              <summary>VIG registrado por nível</summary>
+              <div class="field-grid" id="vigor-fields"></div>
+            </details>
+          </details>
+        </section>
+
+        <section class="panel attributes" aria-labelledby="atributos">
+          <h2 id="atributos" tabindex="-1">Atributos</h2>
+          <dl class="attribute-grid">
+            <div><dt><abbr title="Força">FOR</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Força (FOR)" data-field="attributes.FOR" placeholder="—"></dd></div>
+            <div><dt><abbr title="Agilidade">AGI</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Agilidade (AGI)" data-field="attributes.AGI" placeholder="—"></dd></div>
+            <div><dt><abbr title="Vigor">VIG</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Vigor (VIG)" data-field="attributes.VIG" placeholder="—"></dd></div>
+            <div><dt><abbr title="Inteligência">INT</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Inteligência (INT)" data-field="attributes.INT" placeholder="—"></dd></div>
+            <div><dt><abbr title="Sentidos">SEN</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Sentidos (SEN)" data-field="attributes.SEN" placeholder="—"></dd></div>
+            <div><dt><abbr title="Carisma">CAR</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Carisma (CAR)" data-field="attributes.CAR" placeholder="—"></dd></div>
+          </dl>
+        </section>
+
+      <div class="atlas-catalog">
+        <section class="panel" aria-labelledby="arquetipos">
+          <h2 id="arquetipos" tabindex="-1">Arquétipos</h2>
+          <div class="catalog-tools">
+            <label>Buscar carta<input type="search" id="card-search" placeholder="Nome do Arquétipo" autocomplete="off"></label>
+            <div class="active-status"><span>Cartas ativas</span><output id="card-count">—</output></div>
+          </div>
+          <p id="card-results" role="status" hidden></p>
+          <div id="cards" class="cards"></div>
+          <button id="end-scene" type="button">Encerrar cena</button>
+        </section>
+      </div>
+      <div class="record">
+        <section class="panel skills" aria-labelledby="pericias">
+          <h2 id="pericias" tabindex="-1">Perícias</h2>
+          <details class="skills-details">
+            <summary>Perícias e proficiências</summary>
+            <p class="hint" id="proficiency-count"></p><p id="skill-feedback" role="status" hidden></p>
+            <div class="table-scroll">
+              <table class="skill-table">
+                <thead><tr><th scope="col">Perícia</th><th scope="col">Atributo</th><th scope="col">Prof.</th><th scope="col">Total</th></tr></thead>
+                <tbody id="skill-catalog"></tbody>
+              </table>
+            </div>
+            <details class="sheet-details">
+              <summary>Ajustes de perícias</summary>
+              <label>Perícia a ajustar<select id="adjusted-skill"></select></label>
+              <div class="field-grid" id="skill-adjustment-fields"></div>
+            </details>
+            <noscript><p>Ative o JavaScript para listar as perícias compartilhadas do Hub.</p></noscript>
+          </details>
+          <details class="sheet-details">
+            <summary>Rolar perícia</summary>
+            <form id="skill-roll" class="actions">
+              <label>Perícia<select id="roll-skill"></select></label>
+              <label>Modo<select id="roll-mode">
+                <option value="automatic">Automático</option><option value="normal">Normal</option>
+                <option value="advantage">Vantagem</option><option value="disadvantage">Desvantagem</option>
+              </select></label>
+              <label>Contexto<select id="roll-context">
+                <option value="">Geral</option><option value="magic">Conjurar magia com Poder</option><option value="poison">Resistência a veneno</option>
+              </select></label>
+              <button type="submit">Rolar d20</button>
+            </form>
+            <p id="roll-feedback" class="hint" role="status" hidden></p>
+          </details>
+        </section>
+
+        <section class="panel" aria-labelledby="recursos">
+          <h2 id="recursos">Recursos da classe</h2>
+          <div class="resource">
+            <h3>Influenciar a sorte</h3>
+            <p id="fortune-dt" class="hint"></p>
+            <div id="fortune-dice" class="actions"></div>
+            <button id="fortune-roll" type="button">Rolar dados</button>
+          </div>
+          <div class="resource">
+            <h3>Sussurros do futuro</h3>
+            <p id="whisper-count" class="hint"></p>
+            <button id="whisper-use" type="button">Registrar uso</button>
+          </div>
+          <div class="actions resource">
+            <label>Dados não utilizados<select id="rest-dice"><option value="">Escolher</option><option value="keep">Manter</option><option value="clear">Retirar</option></select></label>
+            <button id="rest" type="button">Registrar descanso</button>
+          </div>
+          <details class="resource">
+            <summary>Ajustes ao conjurar magias</summary>
+            <p id="magic-effects" class="hint"></p>
+            <form id="magic-corruption-form" class="actions">
+              <label>Corrupção infligida<input id="magic-corruption" type="number" min="0" step="1" required></label>
+              <button type="submit">Registrar corrupção</button>
+            </form>
+          </details>
+          <p id="class-feedback" role="status" hidden></p>
+        </section>
+
+        <section class="panel">
+          <details id="habilidades"><summary><h2>Habilidades</h2></summary>
+            <div id="class-abilities"></div>
+            <details><summary>Progressão da Cartomante</summary><div id="progression" class="table-scroll"></div></details>
+          </details>
+        </section>
+        <section class="panel record-entry" aria-labelledby="inventario">
+          <h2 id="inventario" tabindex="-1">Inventário</h2>
+          <p id="inventory-total" class="hint" role="status"></p>
+          <p id="rune-bag" class="hint" hidden></p>
+          <p id="inventory-warning" class="condition-note" role="status" hidden></p>
+          <button type="button" id="add-item">Adicionar item</button>
+          <div id="inventory" class="item-list"></div>
+        </section>
+        <section class="panel" id="historia">
+          <details><summary><h2>História</h2></summary>
+            <label>História do personagem<textarea rows="5" maxlength="15000" data-field="notes"></textarea></label>
+            <label>Jogador<input maxlength="120" data-field="identity.player"></label>
+            <label>Origem<input maxlength="120" data-field="identity.origin"></label>
+          </details>
+        </section>
+      </div>
+    </div>
+    <section class="panel archive-panel" aria-labelledby="arquivo">
+      <h2 id="arquivo" tabindex="-1">Histórico e backups</h2>
+      <p id="save-status" class="hint" role="status"></p>
+      <p id="sync-not-configured" class="hint" hidden>Sincronização desativada nesta cópia.</p>
+      <div class="actions">
+        <button type="button" id="save-now">Salvar agora</button>
+        <button type="button" id="load-latest" hidden>Carregar versão salva</button>
+        <button type="button" id="export-json">Exportar JSON</button>
+        <button type="button" id="export-html">Exportar HTML offline</button>
+        <label class="file-field">Importar HTML ou JSON
+          <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json">
+        </label>
+      </div>
+      <p id="archive-feedback" class="hint" role="status" hidden></p>
+      <div id="prepared-download" class="actions" hidden>
+        <a id="download-file" download>Baixar arquivo</a>
+        <button type="button" id="share-file" hidden>Compartilhar arquivo</button>
+      </div>
+      <div class="actions history-controls">
+        <label>Versão salva<select id="history"></select></label>
+        <button type="button" id="restore" disabled>Revisar recuperação</button>
+      </div>
+      <details class="sheet-details">
+        <summary>Condições</summary>
+        <label>Condições<textarea rows="2" maxlength="15000" data-field="conditions"></textarea></label>
+      </details>
+      <details id="zayn-sync" hidden>
+        <summary>Sincronização</summary>
+        <p id="sync-feedback" class="notice" role="status"></p>
+        <button type="button" id="sync-open-login">Entrar na sincronização</button>
+        <div id="sync-controls" class="actions" hidden>
+          <button type="button" id="sync-retry">Sincronizar agora</button>
+          <button type="button" id="sync-logout">Sair da sincronização</button>
+        </div>
+        <div id="sync-compare" hidden>
+          <p id="sync-compare-label"></p>
+          <details><summary>Comparar os dados</summary>
+            <label>Base da sincronização <textarea id="sync-base" rows="4" readonly></textarea></label>
+            <label>Cópia neste dispositivo <textarea id="sync-local" rows="6" readonly></textarea></label>
+            <label>Cópia da nuvem <textarea id="sync-remote" rows="6" readonly></textarea></label>
+          </details>
+          <div class="actions">
+            <button type="button" id="sync-keep-local">Usar cópia deste dispositivo</button>
+            <button type="button" id="sync-keep-cloud">Usar cópia da nuvem</button>
+          </div>
+        </div>
+        <details id="sync-history-panel" hidden>
+          <summary>Histórico da nuvem</summary>
+          <div class="actions">
+            <label>Revisão <select id="sync-history"></select></label>
+            <button type="button" id="sync-history-more">Carregar versões anteriores</button>
+            <button type="button" id="sync-history-restore">Recuperar revisão</button>
+          </div>
+          <label id="sync-history-preview-label" hidden>Dados da revisão
+            <textarea id="sync-history-preview" rows="6" readonly></textarea>
+          </label>
+        </details>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="zayn-access" class="review" aria-labelledby="zayn-access-title">
+    <h2 id="zayn-access-title">Acesso à ficha de Zayn</h2>
+    <form id="sync-auth" class="actions" method="dialog">
+      <label>Senha <input id="sync-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="sync-login" class="accent-button">Entrar</button>
+    </form>
+    <p id="sync-auth-feedback" class="notice" role="status"></p>
+    <div class="actions">
+      <button type="button" id="sync-access-retry" hidden>Tentar acessar novamente</button>
+      <button type="button" id="sync-local-mode">Continuar neste dispositivo</button>
+    </div>
+  </dialog>
+  <dialog id="backup-review" aria-labelledby="backup-title">
+    <h2 id="backup-title"></h2>
+    <pre id="backup-preview"></pre>
+    <div class="actions">
+      <button type="button" id="cancel-backup" autofocus>Cancelar</button>
+      <button type="button" id="apply-backup">Confirmar revisão</button>
+    </div>
+  </dialog>
+  <dialog id="item-editor" aria-labelledby="item-title">
+    <h2 id="item-title"></h2>
+    <form id="item-form">
+      <div class="field-grid" id="item-fields"></div>
+      <p id="item-feedback" class="hint" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancel-item">Cancelar</button>
+        <button type="button" id="delete-item" hidden>Remover item</button>
+        <button type="submit">Salvar item</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="card-dialog" aria-labelledby="card-title">
+    <div class="dialog-title"><h2 id="card-title"></h2><form method="dialog"><button aria-label="Fechar carta">×</button></form></div>
+    <div id="card-detail-art" class="card-detail-art"></div>
+    <div class="card-image-actions">
+      <label>Imagem personalizada<input id="card-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <button id="card-reset" type="button">Restaurar arte padrão</button>
+      <button id="card-reframe" type="button" hidden>Reenquadrar imagem salva</button>
+      <p class="hint">JPEG, PNG ou WebP, até 8 MiB. Cada carta pode usar até 32 KiB dos 144 KiB compartilhados.</p>
+      <div id="card-image-editor" hidden>
+        <div class="card-crop-layout">
+          <canvas id="card-crop-preview" width="240" height="320" role="img" aria-label="Prévia do enquadramento"></canvas>
+          <div class="card-crop-controls">
+            <label>Modo<select id="card-crop-mode">
+              <option value="illustration">Ilustração dentro da moldura</option>
+              <option value="full">Carta completa</option>
+            </select></label>
+            <label for="card-crop-zoom">Zoom <span id="card-zoom-value" aria-hidden="true"></span>
+              <input id="card-crop-zoom" type="range" min="100" max="300" value="100">
+            </label>
+            <label>Posição horizontal<input id="card-crop-x" type="range" min="-100" max="100" value="0"></label>
+            <label>Posição vertical<input id="card-crop-y" type="range" min="-100" max="100" value="0"></label>
+            <p id="card-crop-hint" class="hint"></p>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="card-apply-image" type="button">Aplicar imagem</button>
+          <button id="card-cancel-image" type="button">Cancelar ajuste</button>
+        </div>
+      </div>
+      <p id="image-feedback" role="status" hidden></p>
+    </div>
+    <h3>Regra oficial</h3>
+    <p id="card-rule" class="rule"></p>
+    <div class="actions">
+      <button id="card-toggle" type="button"></button>
+      <p id="card-uses" class="hint"></p>
+    </div>
+    <p id="card-feedback" role="status" hidden></p>
+  </dialog>
+</body>
+</html>

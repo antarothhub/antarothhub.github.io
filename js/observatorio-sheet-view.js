@@ -11,12 +11,14 @@ import { luccisSkill, luccisStats, normalizeLuccis } from './luccis-rules.js';
 import { beckySkill, beckyStats, commanderReference, commanderState, normalizeBecky, seaEntities } from './becky-rules.js';
 import { formOf, forms, hungerMax, markedAbilities, markedLevel, nachtSkill, nachtStats, powerCost, powerIssue,
   profaneMisfortunes, validateNacht, vampirePowers } from './nacht-rules.js';
+import { validateZayn, zaynSkill, zaynStats } from './zayn-rules.js';
+import { archetypes, cartomanteAbilities } from './zayn-catalog.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
 const normalizers = { eblis: normalizeSyncedEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis,
-  becky: normalizeBecky, nacht: validateNacht };
+  becky: normalizeBecky, nacht: validateNacht, zayn: validateZayn };
 const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion',
-  becky: 'beckyVersion', nacht: 'nachtVersion' };
+  becky: 'beckyVersion', nacht: 'nachtVersion', zayn: 'zaynVersion' };
 const entryLabels = {
   quantity: 'Quantidade', spaces: 'Espaços por unidade', damage: 'Dano', range: 'Alcance',
   resistance: 'Resistência', duration: 'Duração', recharge: 'Recarga',
@@ -89,6 +91,20 @@ function projectClass(character, sheet, totals) {
     const misfortunes = profaneMisfortunes.filter(([at]) => at <= level)
       .map(([at, rules]) => ({ name: 'Nível ' + at, description: rules.join('\n'), fields: [] }));
     return { resources, classAbilities, classDogmas, misfortunes };
+  }
+  if (character.id === 'zayn') {
+    const { active, whispers, dice } = sheet.cartomante;
+    return {
+      resources: [
+        ['Arquétipos ativos', pair(active.length, totals.activeMax)],
+        ['Sussurros do futuro', pair(whispers, totals.whisperMax)],
+        ['Influenciar a sorte · resultados disponíveis', dice.filter(die => !die.used).map(die => die.value).join(', ') || null],
+      ],
+      classAbilities: cartomanteAbilities.filter(ability => ability.level <= sheet.resources.level)
+        .map(({ name, text, level }) => ({ name, description: text, fields: [['Nível', level]] })),
+      classDogmas: archetypes.filter(card => active.includes(card.id))
+        .map(({ name, text }) => ({ name, description: text, fields: [] })),
+    };
   }
   if (character.id === 'becky') {
     const log = commanderState(sheet);
@@ -170,13 +186,13 @@ export function projectWatchSheet(character, document) {
     throw new Error('Versão de ficha desconhecida.');
   }
   const sheet = parse(document);
-  const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats, nacht: nachtStats }[character.id] ?? generalStats;
+  const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats, nacht: nachtStats, zayn: zaynStats }[character.id] ?? generalStats;
   const totals = statsFor(sheet);
   const { life, corruption, level } = sheet.resources;
   const conditions = text(sheet.conditions);
   const statuses = [totals.dying && 'Morrendo', totals.corruptionPeak && 'Corrupção máxima',
     character.id === 'nacht' && formOf(sheet) === 'frenzy' && 'Frenesi'].filter(Boolean);
-  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill, becky: beckySkill, nacht: nachtSkill }[character.id] ?? skillState;
+  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill, becky: beckySkill, nacht: nachtSkill, zayn: zaynSkill }[character.id] ?? skillState;
   const skillRows = skills.map(([id, name, fallback]) => {
     const state = totals.skills?.[id] ?? selectSkill(sheet, id, fallback);
     const attribute = character.id === 'lexoh' && id === 'crime' && level >= 6 ? 'AGI + INT' : state.attribute;
@@ -310,7 +326,7 @@ export function renderWatchSheet(container, character, projection, { preserveRea
   const fragments = [header];
   if (conditionDetail) fragments.push(el('p', conditionDetail, 'watch-sheet-condition'));
   fragments.push(vitals, classSection, scores, proficiencies);
-  const observations = { luccis: 'Observações anímicas e elementais', nacht: 'Poderes Vampíricos' }[character.id] ?? 'Dogmas conhecidos';
+  const observations = { luccis: 'Observações anímicas e elementais', nacht: 'Poderes Vampíricos', zayn: 'Arquétipos ativos' }[character.id] ?? 'Dogmas conhecidos';
   for (const [title, records] of [['Habilidades de classe', classAbilities], [observations, classDogmas],
     ['Infortúnios do Profano', misfortunes], ...entries]) {
     if (!records.length) continue;

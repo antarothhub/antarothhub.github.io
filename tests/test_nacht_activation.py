@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 from secrets import token_hex
-from shutil import copytree
+from shutil import copy2
 from subprocess import CalledProcessError, run
 from tempfile import TemporaryDirectory
 import unittest
@@ -68,7 +68,11 @@ class NachtActivationTest(unittest.TestCase):
     def test_v16_rollout_preserves_history_and_enforces_six_account_boundaries(self):
         self.assertEqual(run([CLI, "--version"], check=True, text=True, capture_output=True).stdout.strip(), "2.111.0")
         with Fixture(through=PREDECESSOR, tcp=True) as db, TemporaryDirectory(prefix="antaroth-cli-nacht-") as stage:
-            copytree(MIGRATIONS, Path(stage) / "supabase/migrations")
+            staged = Path(stage) / "supabase/migrations"
+            staged.mkdir(parents=True)
+            for migration in MIGRATIONS.glob("*.sql"):
+                if migration.name.split("_", 1)[0] <= VERSION:
+                    copy2(migration, staged / migration.name)
             alice_id, alice = checked_id(db, OBSERVER_IDENTIFIER)
             db.sql(f"insert into antaroth_private.observatory_operator (user_id) values ('{alice_id}');")
             previous = {**synthetic_sheets(), "luccis": luccis(), "becky": new_becky()}

@@ -121,7 +121,7 @@ class ObservatoryScopeTest(unittest.TestCase):
                         self.assertEqual(actual, [fixture.url, mode == "comunicacoes"])
                     page.locator("#watch-password").fill(observer_password)
                     page.locator("#watch-enter").click()
-                    expect(page.locator("[data-observe]")).to_have_count(6)
+                    expect(page.locator("[data-observe]")).to_have_count(7)
                     if mode == "comunicacoes":
                         expect(page.locator("#watch-comms-open")).to_be_visible()
                     else:
@@ -135,7 +135,7 @@ class ObservatoryScopeTest(unittest.TestCase):
                         projection.get_by_role("button", name="Fechar ficha").click()
                     page.locator('[data-observe="nacht"]').click()
                     expect(page.locator("[data-open-sheet]")).to_be_disabled()
-                    self.assertEqual(set(requests[0]["p_character_ids"]), expected | {"nacht"})
+                    self.assertEqual(set(requests[0]["p_character_ids"]), expected | {"nacht", "zayn"})
                     self.assertEqual(legacy_request in requests, expect_fallback)
 
             # A v14 da base pode devolver uma linha desconhecida no fallback.

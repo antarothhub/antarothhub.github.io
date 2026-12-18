@@ -53,3 +53,11 @@
   --seal-shape: 0;
   --seal-turn: 0deg;
 }
+
+[data-theme="oraculo"] {
+  --accent: #d8b477;
+  --wash: #512179;
+  --surface: #261831;
+  --seal-shape: 0;
+  --seal-inner: 32%;
+}

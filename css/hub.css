@@ -531,3 +531,12 @@ html.observatory-exit body { animation: observatory-dim .34s ease-in both; }
   .character-emblem { --character-symbol-size: 34px; }
   .sheet-trigger { grid-column: 1 / -1; margin-top: 10px; }
 }
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="oraculo"] {
+  --accent: #d8b477;
+  --wash: #512179;
+  --surface: #261831;
+  --sector-fill: #412357;
+  --sector-active: #612c85;
+  --sector-text: #f4e9db;
+}

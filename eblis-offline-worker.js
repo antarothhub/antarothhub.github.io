@@ -3,7 +3,7 @@ const root = self.registration.scope;
 const prefix = 'antaroth-eblis:' + root;
 // O gerador de publicação insere o manifesto após configurar o modo.
 const manifest = null;
-const cacheName = prefix + (manifest ? ':' + manifest.id : '') + ':17';
+const cacheName = prefix + (manifest ? ':' + manifest.id : '') + ':18';
 const paths = [
   '', 'index.html', 'fichas/eblis.html',
   'css/eblis.css', 'css/themes.css', 'css/character-symbol.css', 'css/hub.css',
@@ -26,6 +26,10 @@ const paths = [
   'js/becky-page.js', 'js/becky-online.js', 'js/becky-offline.js', 'js/becky-rules.js', 'js/becky-cloud-config.js',
   'fichas/nacht.html', 'css/nacht.css', 'js/nacht-page.js', 'js/nacht-online.js', 'js/nacht-offline.js',
   'js/nacht-rules.js', 'js/nacht-class.js', 'js/nacht-texts.js', 'js/nacht-cloud-config.js',
+    'fichas/zayn.html', 'css/zayn.css', 'js/zayn-page.js',
+    'js/zayn-online.js', 'js/zayn-offline.js', 'js/zayn-rules.js',
+    'js/zayn-cards.js', 'js/zayn-catalog.js', 'js/zayn-engraving.js',
+    'js/zayn-card-art.js', 'js/zayn-cloud-config.js',
   'js/character-comms.js', 'css/comms.css',
   'js/sheet-inventory.js',
   'js/character-sheet-online.js', 'js/character-sheet-offline.js', 'js/offline-readiness.js',

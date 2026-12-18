@@ -43,7 +43,8 @@ export function buildWheelArt(wheel, characters, step) {
     label.dataset.index = index;
     label.dataset.theme = character.theme;
     label.setAttribute('role', 'radio');
-    label.textContent = character.name;
+    label.textContent = character.wheelLabel ?? character.name;
+    if (character.wheelLabel) label.setAttribute('aria-label', character.name);
     labels.append(label);
 
     return { bearing, path, label };
