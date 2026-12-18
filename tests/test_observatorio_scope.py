@@ -103,7 +103,7 @@ class ObservatoryScopeTest(unittest.TestCase):
             pw = stack.enter_context(sync_playwright())
             browser = stack.enter_context(pw.chromium.launch())
 
-            def open_five(mode, expect_fallback):
+            def open_with_five_grants(mode, expect_fallback):
                 with browser.new_context(reduced_motion="reduce", viewport={"width": 1440, "height": 900}) as context:
                     context.route("**/*", lambda route: route.continue_()
                                   if route.request.url.startswith((origin + "/", fixture.url + "/")) else route.abort())
@@ -121,7 +121,7 @@ class ObservatoryScopeTest(unittest.TestCase):
                         self.assertEqual(actual, [fixture.url, mode == "comunicacoes"])
                     page.locator("#watch-password").fill(observer_password)
                     page.locator("#watch-enter").click()
-                    expect(page.locator("[data-observe]")).to_have_count(5)
+                    expect(page.locator("[data-observe]")).to_have_count(6)
                     if mode == "comunicacoes":
                         expect(page.locator("#watch-comms-open")).to_be_visible()
                     else:
@@ -133,11 +133,13 @@ class ObservatoryScopeTest(unittest.TestCase):
                         expect(projection).to_contain_text(documents[character]["notes"])
                         self.assertEqual(projection.locator("input, textarea, select").count(), 0)
                         projection.get_by_role("button", name="Fechar ficha").click()
-                    self.assertEqual(set(requests[0]["p_character_ids"]), expected)
+                    page.locator('[data-observe="nacht"]').click()
+                    expect(page.locator("[data-open-sheet]")).to_be_disabled()
+                    self.assertEqual(set(requests[0]["p_character_ids"]), expected | {"nacht"})
                     self.assertEqual(legacy_request in requests, expect_fallback)
 
             # A v14 da base pode devolver uma linha desconhecida no fallback.
-            open_five("vigilancia", expect_fallback=True)
+            open_with_five_grants("vigilancia", expect_fallback=True)
 
             fixture.apply_migration(MIGRATION)
             fixture.sql("notify pgrst, 'reload schema';")
@@ -151,7 +153,7 @@ class ObservatoryScopeTest(unittest.TestCase):
             self.assertIn(read(scoped_request, None)[0], (401, 403))
             self.assertEqual(read(scoped_request, player_token)[0], 403)
             self.assertEqual(read(scoped_request, fixture.admin)[0], 403)
-            open_five("vigilancia", expect_fallback=False)
-            open_five("comunicacoes", expect_fallback=False)
+            open_with_five_grants("vigilancia", expect_fallback=False)
+            open_with_five_grants("comunicacoes", expect_fallback=False)
             fixture.sql(f"delete from antaroth_private.sheet_read_grants where character_id = '{SIXTH}';")
             self.assertEqual(access({"p_character_ids": [SIXTH]}), {})

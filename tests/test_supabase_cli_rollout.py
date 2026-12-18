@@ -2,7 +2,7 @@
 from os import environ
 from pathlib import Path
 from secrets import token_hex
-from shutil import copytree
+from shutil import copy2
 from subprocess import run
 from tempfile import TemporaryDirectory
 import unittest
@@ -52,7 +52,11 @@ class SupabaseCliRolloutTest(unittest.TestCase):
 
     def rollout(self, through, expected):
         with Fixture(through=through, tcp=True) as db, TemporaryDirectory(prefix="antaroth-cli-") as workdir:
-            copytree(MIGRATIONS, Path(workdir) / "supabase/migrations")
+            staged = Path(workdir) / "supabase/migrations"
+            staged.mkdir(parents=True)
+            for migration in MIGRATIONS.glob("*.sql"):
+                if migration.name.split("_", 1)[0] <= STAGES[-1]:
+                    copy2(migration, staged / migration.name)
             config = prepare_observatory(db)
             alice = db.login(OBSERVER_IDENTIFIER, config["password"])[1]["access_token"]
             eblis_account = config["players"]["eblis"]

@@ -19,6 +19,8 @@ O Maestro é o papel do agente principal do Codex no Antaroth Hub. O [AGENTS.md]
 
 Consulte a versão vigente da fonte e preserve a redação original das descrições de habilidades, inclusive nomes, termos e condições de uso. Ajustes de formatação podem melhorar a leitura sem alterar o significado. Mantenha instruções da interface e resultados calculados separados. Quando uma passagem admitir mais de uma aplicação mecânica, documente a pendência para Alice e preserve os dados e os controles vigentes. [Skill antaroth-rules](../.agents/skills/antaroth-rules/SKILL.md)
 
+Use as fontes narrativas para orientar a identidade visual e compreender as mecânicas. Mantenha resumos da história, acontecimentos da campanha, relações e informações da Bíblia de Antaroth na documentação de pesquisa. Nas fichas, inclua apenas informações necessárias ao uso e campos editáveis pela pessoa responsável, com dados desconhecidos em branco.
+
 ## Auditoria e aceite de fichas
 
 1. Registre a revisão de referência, a origem servida, as versões de formato e cache, os modos de publicação e a última migração confirmada. Vincule cada achado histórico à correção ou pendência atual. Indique a evidência, o ambiente, o risco residual e o responsável pela confirmação.

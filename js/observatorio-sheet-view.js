@@ -9,10 +9,14 @@ import { generalStats, normalizeNyara, recordLabels, skillState } from './nyara-
 import { availableChosenActions, chosenActions } from './luccis-abilities.js';
 import { luccisSkill, luccisStats, normalizeLuccis } from './luccis-rules.js';
 import { beckySkill, beckyStats, commanderReference, commanderState, normalizeBecky, seaEntities } from './becky-rules.js';
+import { formOf, forms, hungerMax, markedAbilities, markedLevel, nachtSkill, nachtStats, powerCost, powerIssue,
+  profaneMisfortunes, validateNacht, vampirePowers } from './nacht-rules.js';
 import { formatMovement, inventoryLoadLabel, inventoryLoadNotice } from './sheet-inventory.js';
 
-const normalizers = { eblis: normalizeSyncedEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis, becky: normalizeBecky };
-const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion', becky: 'beckyVersion' };
+const normalizers = { eblis: normalizeSyncedEblis, nyara: normalizeNyara, lexoh: normalizeLexoh, luccis: normalizeLuccis,
+  becky: normalizeBecky, nacht: validateNacht };
+const versions = { eblis: 'eblisVersion', nyara: 'nyaraVersion', lexoh: 'lexohVersion', luccis: 'luccisVersion',
+  becky: 'beckyVersion', nacht: 'nachtVersion' };
 const entryLabels = {
   quantity: 'Quantidade', spaces: 'Espaços por unidade', damage: 'Dano', range: 'Alcance',
   resistance: 'Resistência', duration: 'Duração', recharge: 'Recarga',
@@ -63,6 +67,29 @@ function projectEblis(sheet, totals) {
 function projectClass(character, sheet, totals) {
   if (character.id === 'eblis') return projectEblis(sheet, totals);
   if (character.id === 'nyara') return { resources: [], classAbilities: [], classDogmas: [] };
+  if (character.id === 'nacht') {
+    const { level, powers } = markedLevel(sheet);
+    const state = formOf(sheet);
+    const form = state === 'normal' ? null : forms[state === 'bat' ? 'bat' : 'infame'].label;
+    const resources = [
+      ['Pontos de Fome', pair(sheet.marked.hunger, hungerMax(sheet))],
+      ['Poderes escolhidos', pair(sheet.marked.powers.length, powers)],
+      ['Forma', state === 'frenzy' ? form + ' · Frenesi' : form],
+      ['Vida registrada da forma', state === 'normal' ? null : sheet.marked.formLife],
+      ['Proficiências adicionais', pair(totals.additional, totals.additionalMax)],
+    ];
+    const classAbilities = markedAbilities.filter(([at]) => at <= level)
+      .map(([at, name, description]) => ({ name, description, fields: [['Nível', at]] }));
+    const classDogmas = sheet.marked.powers.map(id => {
+      const { name, description, costs } = vampirePowers[id];
+      const amounts = costs.map((_, index) => powerCost(sheet, id, index));
+      const cost = amounts.length ? amounts.map(value => value ?? 'A arbitrar').join(' / ') : null;
+      return { name, description, fields: [['Custo em Fome', cost], ['Estado', powerIssue(sheet, id, true)]] };
+    });
+    const misfortunes = profaneMisfortunes.filter(([at]) => at <= level)
+      .map(([at, rules]) => ({ name: 'Nível ' + at, description: rules.join('\n'), fields: [] }));
+    return { resources, classAbilities, classDogmas, misfortunes };
+  }
   if (character.id === 'becky') {
     const log = commanderState(sheet);
     return {
@@ -143,18 +170,19 @@ export function projectWatchSheet(character, document) {
     throw new Error('Versão de ficha desconhecida.');
   }
   const sheet = parse(document);
-  const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats }[character.id] ?? generalStats;
+  const statsFor = { eblis: derived, lexoh: lexohStats, luccis: luccisStats, becky: beckyStats, nacht: nachtStats }[character.id] ?? generalStats;
   const totals = statsFor(sheet);
   const { life, corruption, level } = sheet.resources;
   const conditions = text(sheet.conditions);
-  const statuses = [totals.dying && 'Morrendo', totals.corruptionPeak && 'Corrupção máxima'].filter(Boolean);
-  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill, becky: beckySkill }[character.id] ?? skillState;
+  const statuses = [totals.dying && 'Morrendo', totals.corruptionPeak && 'Corrupção máxima',
+    character.id === 'nacht' && formOf(sheet) === 'frenzy' && 'Frenesi'].filter(Boolean);
+  const selectSkill = { lexoh: lexohSkill, luccis: luccisSkill, becky: beckySkill, nacht: nachtSkill }[character.id] ?? skillState;
   const skillRows = skills.map(([id, name, fallback]) => {
     const state = totals.skills?.[id] ?? selectSkill(sheet, id, fallback);
     const attribute = character.id === 'lexoh' && id === 'crime' && level >= 6 ? 'AGI + INT' : state.attribute;
     return { name, attribute, trained: state.trained, total: numeric(state.total ?? totals.totals?.[id]) };
   });
-  const { resources, classAbilities, classDogmas, stock } = projectClass(character, sheet, totals);
+  const { resources, classAbilities, classDogmas, stock, misfortunes } = projectClass(character, sheet, totals);
   const load = stock?.main ?? totals.load;
   resources.unshift(['Espaços de inventário', inventoryLoadLabel(load)]);
   const condition = statuses.join(' · ') || conditions;
@@ -166,7 +194,7 @@ export function projectWatchSheet(character, document) {
     level: numeric(level), condition: [condition, load.overloaded && 'Sobrecarga'].filter(Boolean).join(' · ') || null,
     conditionDetail: [condition, inventoryLoadNotice(load)].filter(Boolean).join('\n'),
     conditions, notes: text(sheet.notes), identification: text(sheet.identification?.name),
-    attributes: sheet.attributes, skills: skillRows, resources, classAbilities, classDogmas,
+    attributes: sheet.attributes, skills: skillRows, resources, classAbilities, classDogmas, misfortunes,
     entries: projectEntries(sheet, stock),
     vigor: Object.entries(sheet.vigorByLevel ?? {}).filter(([, value]) => Number.isInteger(value)),
   };
@@ -256,7 +284,7 @@ function replaceProjection(container, fragments, preserveReading) {
 export function renderWatchSheet(container, character, projection, { preserveReading = false } = {}) {
   const { life, lifeMax, corruption, corruptionMax, defense, dodge, block, speed, proficiency,
     level, conditionDetail, conditions, notes, identification, attributes: attributeValues,
-    skills: skillRows, resources, classAbilities, classDogmas, entries, vigor } = projection;
+    skills: skillRows, resources, classAbilities, classDogmas, misfortunes = [], entries, vigor } = projection;
   const header = el('header', null, 'watch-sheet-identity');
   const mark = el('span', null, 'character-symbol');
   mark.setAttribute('aria-hidden', 'true');
@@ -282,8 +310,9 @@ export function renderWatchSheet(container, character, projection, { preserveRea
   const fragments = [header];
   if (conditionDetail) fragments.push(el('p', conditionDetail, 'watch-sheet-condition'));
   fragments.push(vitals, classSection, scores, proficiencies);
-  const observations = character.id === 'luccis' ? 'Observações anímicas e elementais' : 'Dogmas conhecidos';
-  for (const [title, records] of [['Habilidades de classe', classAbilities], [observations, classDogmas], ...entries]) {
+  const observations = { luccis: 'Observações anímicas e elementais', nacht: 'Poderes Vampíricos' }[character.id] ?? 'Dogmas conhecidos';
+  for (const [title, records] of [['Habilidades de classe', classAbilities], [observations, classDogmas],
+    ['Infortúnios do Profano', misfortunes], ...entries]) {
     if (!records.length) continue;
     const section = detail(title);
     section.append(recordList(records));

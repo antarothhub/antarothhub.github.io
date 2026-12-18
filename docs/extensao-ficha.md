@@ -1,6 +1,6 @@
 # Roteiro para uma futura ficha de Nacht
 
-Este roteiro descreve a extensão posterior do Hub. A ficha de Nacht continua reservada na roda.
+Este roteiro descreve a extensão do Hub. Nacht continua reservada na v16 publicada, com uma [candidata local e roteiro de ativação](ativacao-nacht/README.md).
 
 ## 1. Confirmar escopo com a mestra
 

@@ -28,6 +28,8 @@ class SheetStorageTest(unittest.TestCase):
         for name in ("js", "data", "css", "assets"):
             shutil.copytree(project / name, site / name)
         shutil.copy2(project / "index.html", site / "index.html")
+        (site / "fichas").mkdir()
+        shutil.copy2(project / "fichas/nacht.html", site / "fichas/nacht.html")
         (site / "fixture.html").write_text("<!doctype html><title>Teste local</title>")
         cls.server = ThreadingHTTPServer(
             ("127.0.0.1", 0), partial(QuietHandler, directory=root)
@@ -74,8 +76,8 @@ class SheetStorageTest(unittest.TestCase):
         self.page.goto(self.url)
         self.page.get_by_role("radio", name="Nacht", exact=True).click()
         self.page.get_by_role("button", name="Abrir ficha de Nacht").click()
-        self.assertTrue(self.page.get_by_role("dialog", name="Nacht").is_visible())
-        self.page.reload()
+        self.page.wait_for_url("**/fichas/nacht.html")
+        self.page.goto(self.url)
         self.evaluate("""
           check((await sheets.loadSheet('eblis')).data.nota === 'Versão de teste', 'Persistência');
           check((await sheets.loadSheet('nacht')).data.nota === 'Outro registro', 'Isolamento');

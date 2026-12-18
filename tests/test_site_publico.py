@@ -36,16 +36,20 @@ class SitePublicoTest(unittest.TestCase):
                     mode_config = site / "observatorio/camara/config.js"
                     self.assertEqual(manifest["hashes"]["observatorio/camara/config.js"], sha256(mode_config.read_bytes()).hexdigest())
                     self.assertIn("observatorio/", manifest["hashes"])
-                    for character in ("luccis", "becky"):
+                    for character in ("luccis", "becky", "nacht"):
                         self.assertEqual(f"{character}: true" in config, mode != "fichas")
                     for path in ("fichas/luccis.html", "assets/art/luccis-astrum.webp", "js/luccis-abilities.js",
                                  "fichas/becky.html", "assets/art/becky-vigilia.webp", "css/becky.css",
                                  "js/becky-page.js", "js/becky-online.js", "js/becky-offline.js", "js/becky-rules.js",
-                                 "js/becky-cloud-config.js"):
+                                 "js/becky-cloud-config.js", "fichas/nacht.html", "css/nacht.css", "js/nacht-online.js",
+                                 "js/nacht-offline.js", "js/nacht-page.js", "js/nacht-rules.js", "js/nacht-class.js",
+                                 "js/nacht-texts.js", "js/nacht-cloud-config.js"):
                         self.assertTrue((site / path).is_file())
-                        self.assertIn(path, worker)
+                        self.assertIn(path, manifest["hashes"])
                     self.assertNotIn("becky-carta.webp", worker)
                     self.assertFalse((site / "assets/art/becky-carta.webp").exists())
+                    self.assertFalse((site / "assets/art/nacht-meia-noite.webp").exists())
+                    self.assertFalse((site / "fichas/nacht-worker.js").exists())
                     for character in PLAYERS:
                         path = Path(f"js/{character}-cloud-config.js")
                         published = (site / path).read_text()

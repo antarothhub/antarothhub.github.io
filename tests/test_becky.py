@@ -91,7 +91,7 @@ class BeckySheetTest(unittest.TestCase):
                 expect(page.locator("#command-balance")).to_have_value("7")
                 page.wait_for_function("navigator.serviceWorker.controller !== null")
                 self.assertTrue(page.evaluate("""async () => {
-                    const name = (await caches.keys()).find(key => key.endsWith(':16'));
+                    const name = (await caches.keys()).find(key => key.endsWith(':17'));
                     return !!name && !!(await (await caches.open(name)).match(new URL('../assets/art/becky-vigilia.webp', location)));
                 }"""))
                 desktop.set_offline(True)

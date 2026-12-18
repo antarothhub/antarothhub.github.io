@@ -33,6 +33,7 @@ export function buildWheelArt(wheel, characters, step) {
     const path = document.createElementNS(svgNamespace, 'path');
     path.classList.add('wheel-sector');
     path.dataset.index = index;
+    path.dataset.theme = character.theme;
     path.setAttribute('d', sectorPath(bearing, step));
     sectors.append(path);
 
@@ -40,6 +41,7 @@ export function buildWheelArt(wheel, characters, step) {
     label.type = 'button';
     label.className = 'wheel-label';
     label.dataset.index = index;
+    label.dataset.theme = character.theme;
     label.setAttribute('role', 'radio');
     label.textContent = character.name;
     labels.append(label);

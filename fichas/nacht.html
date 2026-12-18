@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="vinho" data-sheet="nacht">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Nacht Morgen | As Torres de Antaroth</title>
+  <link rel="stylesheet" href="../css/themes.css">
+  <link rel="stylesheet" href="../css/character-symbol.css">
+  <link rel="stylesheet" href="../css/nacht.css">
+  <script type="module" src="../js/nacht-online.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#ficha">Pular para a ficha</a>
+  <header class="masthead">
+    <div class="masthead-inner mast-inner">
+      <span class="masthead-brand">As Torres de Antaroth</span>
+      <a class="preview-status" href="../" data-hub-link>A roda</a>
+    </div>
+  </header>
+
+  <main class="folio">
+    <section class="title-frame" aria-labelledby="nacht-title">
+      <h1 id="nacht-title">Nacht Morgen</h1>
+      <span class="character-symbol title-seal" aria-hidden="true"><span></span></span>
+    </section>
+
+    <nav class="folio-nav" aria-label="Seções da ficha">
+      <a href="#combate">Combate</a>
+      <a href="#atributos">Atributos</a>
+      <a href="#pericias">Perícias</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#inventario">Inventário</a>
+      <a href="#arquivo">Arquivo</a>
+      <span class="save-indicator" id="save-indicator" aria-hidden="true"></span>
+    </nav>
+
+    <div class="sheet-grid" id="ficha" tabindex="-1">
+      <div class="reference">
+        <section class="panel combat" aria-labelledby="combate">
+          <h2 id="combate" tabindex="-1">Combate</h2>
+          <dl class="vitals">
+            <div>
+              <dt>Vida</dt>
+              <dd>
+                <input class="sheet-number" type="number" aria-label="Vida atual" min="0" data-field="resources.life" placeholder="—">
+                <span aria-hidden="true">/</span>
+                <output id="life-maximum" aria-label="Vida máxima">—</output>
+              </dd>
+            </div>
+            <div>
+              <dt>Corrupção</dt>
+              <dd>
+                <input class="sheet-number" type="number" aria-label="Corrupção atual" min="0" data-field="resources.corruption" placeholder="—">
+                <span aria-hidden="true">/</span>
+                <output id="corruption-maximum" aria-label="Corrupção máxima">—</output>
+              </dd>
+            </div>
+          </dl>
+          <dl class="defenses">
+            <div><dt>Defesa</dt><dd id="defesa">—</dd></div>
+            <div><dt>Esquiva</dt><dd id="esquiva">—</dd></div>
+            <div><dt>Bloqueio</dt><dd id="bloqueio">—</dd></div>
+            <div><dt>Deslocamento</dt><dd id="deslocamento">—</dd></div>
+          </dl>
+          <p class="hint" id="combat-bp" hidden></p>
+          <p class="condition-note" id="critical" role="status" hidden></p>
+          <div class="hunger-strip">
+            <label for="hunger">Pontos de Fome</label>
+            <div class="hunger-count">
+              <button type="button" id="hunger-minus" aria-label="Diminuir fome">−</button>
+              <input type="number" id="hunger" class="sheet-number" min="0" inputmode="numeric" placeholder="—">
+              <span aria-hidden="true">/</span><output id="hunger-maximum" aria-label="Fome máxima">—</output>
+              <button type="button" id="hunger-plus" aria-label="Aumentar fome">+</button>
+            </div>
+            <meter id="hunger-meter" aria-label="Proporção da fome" min="0" hidden></meter>
+            <p class="condition-note" id="frenzy" role="status" hidden></p>
+            <p id="hunger-feedback" class="hint" role="status" hidden></p>
+            <details class="sheet-details">
+              <summary>Alimentação e descanso</summary>
+              <div class="actions">
+                <button type="button" data-feed="partial">Consumir sangue · 1d4</button>
+                <button type="button" data-feed="complete">Consumir pessoa</button>
+                <button type="button" data-feed="fast">Registrar dia sem comer</button>
+              </div>
+              <p class="hint">Confirme o alvo e a alimentação com a mestra. Consumir uma pessoa registra o descanso da Marcada.</p>
+            </details>
+          </div>
+          <details class="sheet-details">
+            <summary>Ajustes de combate</summary>
+            <div class="field-grid" id="combat-adjustments"></div>
+            <details id="vigor-history" hidden>
+              <summary>VIG registrado por nível</summary>
+              <div class="field-grid" id="vigor-fields"></div>
+            </details>
+          </details>
+        </section>
+
+        <section class="panel attributes" aria-labelledby="atributos">
+          <h2 id="atributos" tabindex="-1">Atributos</h2>
+          <dl class="attribute-grid">
+            <div><dt><abbr title="Força">FOR</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Força (FOR)" data-field="attributes.FOR" placeholder="—"></dd></div>
+            <div><dt><abbr title="Agilidade">AGI</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Agilidade (AGI)" data-field="attributes.AGI" placeholder="—"></dd></div>
+            <div><dt><abbr title="Vigor">VIG</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Vigor (VIG)" data-field="attributes.VIG" placeholder="—"></dd></div>
+            <div><dt><abbr title="Inteligência">INT</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Inteligência (INT)" data-field="attributes.INT" placeholder="—"></dd></div>
+            <div><dt><abbr title="Sentidos">SEN</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Sentidos (SEN)" data-field="attributes.SEN" placeholder="—"></dd></div>
+            <div><dt><abbr title="Carisma">CAR</abbr></dt><dd><input class="sheet-number" type="number" aria-label="Carisma (CAR)" data-field="attributes.CAR" placeholder="—"></dd></div>
+          </dl>
+        </section>
+
+        <section class="panel skills" aria-labelledby="pericias">
+          <h2 id="pericias" tabindex="-1">Perícias</h2>
+          <details class="skills-details">
+            <summary>Perícias e proficiências</summary>
+            <p class="hint" id="proficiency-count"></p>
+            <div class="table-scroll">
+              <table class="skill-table">
+                <thead><tr><th scope="col">Perícia</th><th scope="col">Atributo</th><th scope="col">Prof.</th><th scope="col">Total</th></tr></thead>
+                <tbody id="skill-catalog"></tbody>
+              </table>
+            </div>
+            <details class="sheet-details">
+              <summary>Ajustes de perícias</summary>
+              <label>Perícia a ajustar<select id="adjusted-skill"></select></label>
+              <div class="field-grid" id="skill-adjustment-fields"></div>
+            </details>
+            <noscript><p>Ative o JavaScript para listar as perícias compartilhadas do Hub.</p></noscript>
+          </details>
+          <details class="sheet-details">
+            <summary>Rolar perícia</summary>
+            <form id="skill-roll" class="actions">
+              <label>Perícia<select id="roll-skill"></select></label>
+              <label>Modo<select id="roll-mode">
+                <option value="automatic">Automático</option><option value="normal">Normal</option>
+                <option value="advantage">Vantagem</option><option value="disadvantage">Desvantagem</option>
+              </select></label>
+              <button type="submit">Rolar d20</button>
+            </form>
+            <p id="roll-feedback" class="hint" role="status" hidden></p>
+          </details>
+        </section>
+      </div>
+
+      <div class="record">
+        <section class="panel identity" aria-labelledby="identidade">
+          <h2 id="identidade">Identidade</h2>
+          <dl class="record-lines">
+            <div><dt><label for="jogadora">Jogadora</label></dt><dd><input type="text" id="jogadora" maxlength="120" data-field="identity.player"></dd></div>
+            <div><dt>Classe</dt><dd>Marcada</dd></div>
+            <div><dt><label for="nivel">Nível</label></dt><dd><input class="sheet-number" type="number" id="nivel" min="1" max="15" data-field="resources.level"></dd></div>
+            <div><dt><label for="origem">Origem</label></dt><dd><input type="text" id="origem" maxlength="120" data-field="identity.origin"></dd></div>
+          </dl>
+        </section>
+
+        <section class="panel record-entry" aria-labelledby="habilidades">
+          <h2 id="habilidades" tabindex="-1">Habilidades</h2>
+          <p id="scene-effects" class="hint" role="status" hidden></p>
+          <button type="button" id="end-scene" hidden>Encerrar cena</button>
+          <details class="sheet-details">
+            <summary>Progressão da Marcada</summary>
+            <div class="table-scroll" id="marked-progression"></div>
+          </details>
+          <details class="sheet-details">
+            <summary>Habilidades de classe</summary>
+            <div id="class-abilities"></div>
+          </details>
+          <details class="sheet-details" id="power-catalog-panel">
+            <summary>Poderes Vampíricos <span id="power-count"></span></summary>
+            <label>Poder vampírico<select id="power-picker"></select></label>
+            <p id="known-powers" class="hint" hidden></p>
+            <div id="power-detail"></div>
+            <p id="power-feedback" class="hint" role="status" hidden></p>
+            <div class="field-grid" id="discounts"></div>
+          </details>
+          <details class="sheet-details">
+            <summary>Infortúnios do Profano</summary>
+            <div id="profane-list"></div>
+          </details>
+          <section id="form-panel" hidden aria-labelledby="form-title">
+            <h3 id="form-title"></h3>
+            <div id="form-detail"></div>
+            <p id="form-feedback" class="hint" role="status" hidden></p>
+          </section>
+        </section>
+
+        <section class="panel record-entry" aria-labelledby="inventario">
+          <h2 id="inventario" tabindex="-1">Inventário</h2>
+          <p id="inventory-total" class="hint" role="status"></p>
+          <p id="inventory-warning" class="condition-note" role="status" hidden></p>
+          <button type="button" id="add-item">Adicionar item</button>
+          <div id="inventory" class="item-list"></div>
+        </section>
+      </div>
+    </div>
+    <section class="panel archive-panel" aria-labelledby="arquivo">
+      <h2 id="arquivo" tabindex="-1">Histórico e backups</h2>
+      <p id="save-status" class="hint" role="status"></p>
+      <p id="sync-not-configured" class="hint" hidden>Sincronização desativada nesta cópia.</p>
+      <div class="actions">
+        <button type="button" id="save-now">Salvar agora</button>
+        <button type="button" id="load-latest" hidden>Carregar versão salva</button>
+        <button type="button" id="export-json">Exportar JSON</button>
+        <button type="button" id="export-html">Exportar HTML offline</button>
+        <label class="file-field">Importar HTML ou JSON
+          <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json">
+        </label>
+      </div>
+      <p id="archive-feedback" class="hint" role="status" hidden></p>
+      <div id="prepared-download" class="actions" hidden>
+        <a id="download-file" download>Baixar arquivo</a>
+        <button type="button" id="share-file" hidden>Compartilhar arquivo</button>
+      </div>
+      <div class="actions history-controls">
+        <label>Versão salva<select id="history"></select></label>
+        <button type="button" id="restore" disabled>Revisar recuperação</button>
+      </div>
+      <details class="sheet-details">
+        <summary>Condições e anotações</summary>
+        <label>Condições<textarea rows="2" maxlength="15000" data-field="conditions"></textarea></label>
+        <label>Anotações<textarea rows="3" maxlength="15000" data-field="notes"></textarea></label>
+      </details>
+      <details id="nacht-sync" hidden>
+        <summary>Sincronização</summary>
+        <p id="sync-feedback" class="notice" role="status"></p>
+        <button type="button" id="sync-open-login">Entrar na sincronização</button>
+        <div id="sync-controls" class="actions" hidden>
+          <button type="button" id="sync-retry">Sincronizar agora</button>
+          <button type="button" id="sync-logout">Sair da sincronização</button>
+        </div>
+        <div id="sync-compare" hidden>
+          <p id="sync-compare-label"></p>
+          <details><summary>Comparar os dados</summary>
+            <label>Base da sincronização <textarea id="sync-base" rows="4" readonly></textarea></label>
+            <label>Cópia neste dispositivo <textarea id="sync-local" rows="6" readonly></textarea></label>
+            <label>Cópia da nuvem <textarea id="sync-remote" rows="6" readonly></textarea></label>
+          </details>
+          <div class="actions">
+            <button type="button" id="sync-keep-local">Usar cópia deste dispositivo</button>
+            <button type="button" id="sync-keep-cloud">Usar cópia da nuvem</button>
+          </div>
+        </div>
+        <details id="sync-history-panel" hidden>
+          <summary>Histórico da nuvem</summary>
+          <div class="actions">
+            <label>Revisão <select id="sync-history"></select></label>
+            <button type="button" id="sync-history-more">Carregar versões anteriores</button>
+            <button type="button" id="sync-history-restore">Recuperar revisão</button>
+          </div>
+          <label id="sync-history-preview-label" hidden>Dados da revisão
+            <textarea id="sync-history-preview" rows="6" readonly></textarea>
+          </label>
+        </details>
+      </details>
+    </section>
+  </main>
+
+  <dialog id="nacht-access" class="review" aria-labelledby="nacht-access-title">
+    <h2 id="nacht-access-title">Acesso à ficha de Nacht</h2>
+    <form id="sync-auth" class="actions" method="dialog">
+      <label>Senha <input id="sync-password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" id="sync-login" class="accent-button">Entrar</button>
+    </form>
+    <p id="sync-auth-feedback" class="notice" role="status"></p>
+    <div class="actions">
+      <button type="button" id="sync-access-retry" hidden>Tentar acessar novamente</button>
+      <button type="button" id="sync-local-mode">Continuar neste dispositivo</button>
+    </div>
+  </dialog>
+  <dialog id="backup-review" aria-labelledby="backup-title">
+    <h2 id="backup-title"></h2>
+    <pre id="backup-preview"></pre>
+    <div class="actions">
+      <button type="button" id="cancel-backup" autofocus>Cancelar</button>
+      <button type="button" id="apply-backup">Confirmar revisão</button>
+    </div>
+  </dialog>
+  <dialog id="item-editor" aria-labelledby="item-title">
+    <h2 id="item-title"></h2>
+    <form id="item-form">
+      <div class="field-grid" id="item-fields"></div>
+      <p id="item-feedback" class="hint" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancel-item">Cancelar</button>
+        <button type="button" id="delete-item" hidden>Remover item</button>
+        <button type="submit">Salvar item</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="feed-dialog" aria-labelledby="feed-title">
+    <h2 id="feed-title"></h2>
+    <form id="feed-form">
+      <div id="feed-fields"></div>
+      <p id="feed-feedback" class="hint" role="status" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancel-feed">Cancelar</button>
+        <button type="submit">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

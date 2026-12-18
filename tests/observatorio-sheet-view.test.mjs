@@ -5,6 +5,8 @@ import { newSheet, skills } from '../js/eblis-rules.js';
 import { newBecky } from '../js/becky-rules.js';
 import { newLuccis } from '../js/luccis-rules.js';
 import { newLexoh } from '../js/lexoh-rules.js';
+import { newNacht } from '../js/nacht-rules.js';
+import { vampireTexts } from '../js/nacht-texts.js';
 import { newNyara } from '../js/nyara-rules.js';
 import { projectWatchSheet } from '../js/observatorio-sheet-view.js';
 
@@ -12,6 +14,23 @@ const project = (id, sheet) => projectWatchSheet(characters.find(character => ch
 const item = (id, quantity, spaces) => ({ id, kind: 'item', name: id, description: '', quantity, spaces });
 const record = (id, quantity, spaces) => ({ id, category: 'item', name: id, description: '', quantity, spaces });
 const inventorySummary = view => new Map(view.resources).get('Espaços de inventário');
+
+test('Nacht: a consulta projeta a Marcada, a Fome, os poderes e os infortúnios sem gravar no documento', () => {
+  const document = newNacht();
+  document.resources.level = 5;
+  Object.assign(document.attributes, { SEN: 2, CAR: 1 });
+  Object.assign(document.marked, { hunger: 5, powers: ['versatil'], discounts: ['versatil', null] });
+  const snapshot = structuredClone(document);
+  const result = project('nacht', document);
+  assert.equal(result.skills.length, 24);
+  assert.equal(new Map(result.resources).get('Pontos de Fome'), '5 / 5');
+  assert.match(result.condition, /Frenesi/);
+  assert.equal(result.classDogmas[0].description, vampireTexts.find(([id]) => id === 'versatil')[2]);
+  assert.equal(new Map(result.classDogmas[0].fields).get('Custo em Fome'), '1');
+  assert.deepEqual(result.misfortunes.map(group => group.name), ['Nível 1', 'Nível 3', 'Nível 5']);
+  assert.deepEqual(document, snapshot);
+  assert.throws(() => project('nacht', { ...snapshot, beckyVersion: 1 }));
+});
 
 test('as 24 perícias aparecem em ordem pt-BR e mantêm os valores associados', () => {
   const names = skills.map(([, name]) => name);

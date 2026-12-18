@@ -25,6 +25,61 @@
   color: var(--ink);
 }
 
+/* Paletas das fichas no Hub. Os temas compartilhados conservam os selos. */
+:is(body, .wheel-sector, .wheel-label)[data-theme="sangue"] {
+  --accent: #df9b8e;
+  --wash: #401b21;
+  --surface: #2d1b1d;
+  --sector-fill: #4d2a28;
+  --sector-active: #6e3832;
+  --sector-text: #f2dfd2;
+}
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="vinho"] {
+  --accent: #b8b4c2;
+  --wash: #421626;
+  --surface: #1b151e;
+  --sector-fill: #32212f;
+  --sector-active: #552139;
+  --sector-text: #e1d8d3;
+}
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="cobre"] {
+  --accent: #90d7ac;
+  --wash: #284c3d;
+  --surface: #162821;
+  --sector-fill: #264638;
+  --sector-active: #345947;
+  --sector-text: #f0eee0;
+}
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="nevoa"] {
+  --accent: #dedbd4;
+  --wash: #393837;
+  --surface: #252524;
+  --sector-fill: #373635;
+  --sector-active: #4b4a48;
+  --sector-text: #e8e7e4;
+}
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="celeste"] {
+  --accent: #e3c58b;
+  --wash: #4a3a21;
+  --surface: #30291f;
+  --sector-fill: #c4b396;
+  --sector-active: #f8f5ee;
+  --sector-text: #332d24;
+}
+
+:is(body, .wheel-sector, .wheel-label)[data-theme="oceano"] {
+  --accent: #deb97e;
+  --wash: #24474f;
+  --surface: #172d2c;
+  --sector-fill: #1f3842;
+  --sector-active: #2c4c59;
+  --sector-text: #eee9d8;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root { --transition: 0ms; }
 }
@@ -191,25 +246,30 @@ a { color: inherit; }
 }
 
 .wheel-sector {
-  fill: #1a1513;
-  fill-opacity: .66;
-  stroke: var(--wheel-ink);
+  fill: var(--sector-fill);
+  fill-opacity: .96;
+  stroke: var(--sector-rule, var(--accent));
   stroke-width: .9;
   stroke-opacity: .65;
   cursor: pointer;
   transition: fill var(--transition), stroke var(--transition), fill-opacity var(--transition);
 }
 
+:is(.wheel-sector, .wheel-label)[data-theme="celeste"] {
+  --sector-rule: #76561e;
+  --sector-shadow: #f8f5ee;
+}
+
 .wheel-sector.is-selected {
-  fill: color-mix(in srgb, var(--wash) 81%, var(--accent));
+  fill: var(--sector-active);
   fill-opacity: 1;
-  stroke: var(--accent);
+  stroke: var(--sector-rule, var(--accent));
   stroke-opacity: 1;
   stroke-width: 2;
 }
 
 @media (hover: hover) {
-  .wheel-sector:hover { stroke: var(--accent); stroke-opacity: 1; }
+  .wheel-sector:hover { stroke-opacity: 1; }
 }
 
 .wheel-core {
@@ -244,21 +304,23 @@ a { color: inherit; }
   border: 0;
   border-radius: 2px;
   background: transparent;
-  color: var(--ink);
+  color: var(--sector-text);
   font: 700 clamp(1.2rem, 3.25vw, 2.2rem)/1 var(--display);
   letter-spacing: -.02em;
   white-space: nowrap;
+  text-shadow: 0 0 2px var(--sector-shadow, #100c0b);
   pointer-events: auto;
 }
 
-.wheel-label[aria-checked="true"] { color: #fff2de; }
+.wheel-label:focus-visible { outline-color: var(--sector-rule, var(--accent)); }
+
 .wheel-label[aria-checked="true"]::after {
   position: absolute;
   right: 18%;
   bottom: 3px;
   left: 18%;
   height: 2px;
-  background: var(--accent);
+  background: var(--sector-rule, var(--accent));
   content: "";
 }
 
